@@ -4,6 +4,8 @@
 
 ![工作台](docs/screenshots/dashboard.png)
 
+项目介绍页：`landing/index.html`，截图见 `docs/screenshots/landing.png`。
+
 ## 功能
 
 | 模块 | 内容 |
