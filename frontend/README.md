@@ -19,6 +19,7 @@ npm run dev
 | `npm run build` | 类型检查并构建到 `dist/` |
 | `npm run typecheck` | 只做类型检查 |
 | `npm run test` | 运行 Vitest |
+| `npm run test:e2e` | 运行 Playwright 联调测试，需要后端和前端都已启动 |
 
 ## 结构
 
@@ -53,6 +54,7 @@ src/
 - 登录 token 存在 `localStorage`，401 时自动清理并跳回登录页。
 - 员工头像上传调用后端 `/api/files/upload`，文件写入 SeaweedFS。
 - 截图脚本 `scripts-capture.cjs` 复用本机 Chrome，需要 `playwright-core`，只用于文档截图，不参与构建。
+- 联调测试位于 `e2e/smoke.spec.ts`，使用演示账号，覆盖管理员和员工两种视角。
 
 ## 截图
 

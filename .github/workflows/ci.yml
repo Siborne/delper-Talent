@@ -18,10 +18,10 @@ jobs:
           cache: maven
       - name: Test backend
         working-directory: backend
-        run: ./mvnw -B test
+        run: bash mvnw -B test
       - name: Package backend
         working-directory: backend
-        run: ./mvnw -B -DskipTests package
+        run: bash mvnw -B -DskipTests package
 
   frontend:
     runs-on: ubuntu-latest

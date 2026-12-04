@@ -8,6 +8,9 @@ frontend/scripts-capture.cjs
 frontend/scripts-capture2.cjs
 frontend/scripts-debug.cjs
 *.tsbuildinfo
+frontend/test-results/
+frontend/playwright-report/
+frontend/debug-employee.cjs
 
 # IDE
 .idea/

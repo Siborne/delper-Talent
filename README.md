@@ -121,6 +121,15 @@ npm run typecheck
 npm run build
 ```
 
+前后端都启动后，可以跑真实浏览器联调：
+
+```powershell
+cd frontend
+npm run test:e2e
+```
+
+覆盖管理员登录、员工花名册、绩效统计、工资汇总，以及员工只能查看本人工资和不能进入员工管理。
+
 ## 截图
 
 | 登录 | 员工 |

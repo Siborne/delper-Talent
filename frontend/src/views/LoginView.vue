@@ -11,9 +11,9 @@ const form = reactive({ username: 'admin', password: '' })
 
 const accounts = [
   { label: '管理员', username: 'admin', password: 'Admin123!' },
-  { label: 'HR 专员', username: 'hr', password: 'Talent123' },
-  { label: '部门经理', username: 'manager', password: 'Talent123' },
-  { label: '普通员工', username: 'employee', password: 'Talent123' }
+  { label: 'HR 专员', username: 'hr', password: 'Talent123!' },
+  { label: '部门经理', username: 'manager', password: 'Talent123!' },
+  { label: '普通员工', username: 'employee', password: 'Talent123!' }
 ]
 
 function fill(account: (typeof accounts)[number]) {
