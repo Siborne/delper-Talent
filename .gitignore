@@ -11,6 +11,7 @@ frontend/scripts-debug.cjs
 frontend/test-results/
 frontend/playwright-report/
 frontend/debug-employee.cjs
+frontend/capture-mobile.cjs
 
 # IDE
 .idea/
