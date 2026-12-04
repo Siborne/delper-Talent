@@ -34,7 +34,7 @@ public class ProfileController {
         if (user.employeeId() == null) {
             throw new BusinessException("当前账号未关联员工");
         }
-        return ApiResponse.ok(employeeService.get(user.employeeId()));
+        return ApiResponse.ok(employeeService.get(user.employeeId(), user));
     }
 
     @PutMapping
@@ -47,6 +47,6 @@ public class ProfileController {
         employee.setPhone(body.get("phone"));
         employee.setEmail(body.get("email"));
         employeeMapper.updateById(employee);
-        return ApiResponse.ok(employeeService.get(employee.getId()));
+        return ApiResponse.ok(employeeService.get(employee.getId(), user));
     }
 }

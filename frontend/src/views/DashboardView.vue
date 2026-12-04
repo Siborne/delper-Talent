@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { dashboardApi, salaryApi } from '@/api'
 import type { DashboardSummary, Salary } from '@/api/types'
@@ -21,12 +21,20 @@ onMounted(async () => {
   }
 })
 
-const cards = [
-  { key: 'employeeCount', label: '员工总数', suffix: '人' },
-  { key: 'activeEmployeeCount', label: '在职员工', suffix: '人' },
-  { key: 'departmentCount', label: '部门数量', suffix: '个' },
-  { key: 'pendingPerformanceCount', label: '本月待核工资', suffix: '人' }
-]
+const cards = computed(() => {
+  if (auth.role === 'EMPLOYEE') {
+    return [
+      { key: 'activeEmployeeCount', label: '在职状态', suffix: '人' },
+      { key: 'currentMonthNetSalary', label: '本月实发', suffix: '元' }
+    ]
+  }
+  return [
+    { key: 'employeeCount', label: '员工总数', suffix: '人' },
+    { key: 'activeEmployeeCount', label: '在职员工', suffix: '人' },
+    { key: 'departmentCount', label: '部门数量', suffix: '个' },
+    { key: 'pendingPerformanceCount', label: '本月待核工资', suffix: '人' }
+  ]
+})
 </script>
 
 <template>
@@ -53,11 +61,16 @@ const cards = [
       <article v-for="card in cards" :key="card.key" class="stat-card">
         <div class="stat-label">{{ card.label }}</div>
         <div class="stat-value">
-          {{ summary?.[card.key as keyof DashboardSummary] ?? 0 }}
-          <small>{{ card.suffix }}</small>
+          <template v-if="card.key === 'currentMonthNetSalary'">
+            {{ money(summary?.currentMonthNetSalary) }}
+          </template>
+          <template v-else>
+            {{ summary?.[card.key as keyof DashboardSummary] ?? 0 }}
+          </template>
+          <small v-if="card.key !== 'currentMonthNetSalary'">{{ card.suffix }}</small>
         </div>
       </article>
-      <article class="stat-card accent">
+      <article v-if="auth.role !== 'EMPLOYEE'" class="stat-card accent">
         <div class="stat-label">本月实发合计</div>
         <div class="stat-value">{{ money(summary?.currentMonthNetSalary) }}</div>
       </article>

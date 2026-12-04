@@ -37,7 +37,7 @@ async function load() {
 async function loadOptions() {
   const [deptResult, empResult] = await Promise.all([
     departmentApi.list(),
-    employeeApi.page({ page: 1, size: 1000, status: 'ACTIVE' })
+    employeeApi.options()
   ])
   departments.value = deptResult.data.data
   employees.value = empResult.data.data.items
@@ -98,7 +98,14 @@ onMounted(async () => {
     <section class="panel">
       <div class="toolbar">
         <el-date-picker v-model="month" type="month" value-format="YYYY-MM" @change="load" />
-        <el-select v-model="departmentId" clearable placeholder="全部部门" style="width: 180px" @change="load">
+        <el-select
+          v-model="departmentId"
+          clearable
+          placeholder="全部部门"
+          style="width: 180px"
+          @change="load"
+          @clear="load"
+        >
           <el-option v-for="d in departments" :key="d.id" :label="d.name" :value="d.id" />
         </el-select>
       </div>

@@ -33,13 +33,15 @@ public class EmployeeController {
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) Long departmentId,
+            @RequestParam(required = false) String positionType,
             @RequestParam(required = false) String status) {
-        return ApiResponse.ok(employeeService.page(page, size, keyword, departmentId, status));
+        return ApiResponse.ok(employeeService.page(
+                page, size, keyword, departmentId, positionType, status, CurrentUser.get()));
     }
 
     @GetMapping("/{id}")
     public ApiResponse<EmployeeView> get(@PathVariable Long id) {
-        return ApiResponse.ok(employeeService.get(id));
+        return ApiResponse.ok(employeeService.get(id, CurrentUser.get()));
     }
 
     @PostMapping

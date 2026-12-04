@@ -13,24 +13,26 @@ import {
 } from '@element-plus/icons-vue'
 import { useAuthStore } from '@/stores/auth'
 import { roleLabel } from '@/utils/format'
+import { menusForRole } from '@/utils/menu'
 
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
 
-const menus = computed(() => {
-  const items = [
-    { path: '/dashboard', label: '工作台', icon: DataAnalysis },
-    { path: '/employees', label: '员工管理', icon: User, roles: ['ADMIN', 'HR'] },
-    { path: '/departments', label: '部门管理', icon: OfficeBuilding, roles: ['ADMIN', 'HR'] },
-    { path: '/performance', label: '绩效管理', icon: TrendCharts, roles: ['ADMIN', 'HR', 'MANAGER'] },
-    { path: '/salaries', label: '薪资管理', icon: Money, roles: ['ADMIN', 'HR'] },
-    { path: '/users', label: '账号管理', icon: Key, roles: ['ADMIN'] },
-    { path: '/profile', label: '个人中心', icon: Avatar },
-    { path: '/my-salary', label: '我的工资', icon: Money, roles: ['EMPLOYEE', 'MANAGER'] }
-  ]
-  return items.filter((item) => !item.roles || (auth.role && item.roles.includes(auth.role)))
-})
+const icons: Record<string, unknown> = {
+  '/dashboard': DataAnalysis,
+  '/employees': User,
+  '/departments': OfficeBuilding,
+  '/performance': TrendCharts,
+  '/salaries': Money,
+  '/users': Key,
+  '/profile': Avatar,
+  '/my-salary': Money
+}
+
+const menus = computed(() =>
+  menusForRole(auth.role).map((menu) => ({ ...menu, icon: icons[menu.path] }))
+)
 
 const activeMenu = computed(() => route.path)
 const title = computed(() => (route.meta.title as string) ?? '工作台')

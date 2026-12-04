@@ -24,6 +24,10 @@ export const employeeApi = {
   page: (params: Record<string, unknown>) =>
     http.get<ApiResponse<PageResult<Employee>>>('/employees', { params }),
   get: (id: number) => http.get<ApiResponse<Employee>>(`/employees/${id}`),
+  options: () =>
+    http.get<ApiResponse<PageResult<Employee>>>('/employees', {
+      params: { page: 1, size: 1000, status: 'ACTIVE' }
+    }),
   create: (data: Record<string, unknown>) =>
     http.post<ApiResponse<Employee>>('/employees', data),
   update: (id: number, data: Record<string, unknown>) =>

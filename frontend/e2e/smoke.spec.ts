@@ -19,13 +19,25 @@ test('admin sees seeded employees and salary summary', async ({ page }) => {
   await expect(page.getByText('在职员工')).toBeVisible()
 
   await page.goto('/employees')
-  await expect(page.getByText('陈默')).toBeVisible()
-  await expect(page.getByText('EMP0001')).toBeVisible()
-  await expect(page.getByText('开发工程师')).toBeVisible()
+  await expect(page.locator('tbody tr', { hasText: '陈默' })).toBeVisible()
+  await expect(page.locator('tbody tr', { hasText: 'EMP0001' })).toBeVisible()
+  await expect(page.locator('tbody tr', { hasText: '开发工程师' })).toBeVisible()
+  await page.getByText('全部岗位', { exact: true }).click()
+  await page.getByRole('option', { name: '测试工程师' }).click()
+  await page.getByRole('button', { name: '查询' }).click()
+  await expect(page.locator('tbody tr')).toHaveCount(1)
+  await expect(page.getByText('周岚')).toBeVisible()
 
   await page.goto('/performance')
   await expect(page.getByText('85.25')).toBeVisible()
   await expect(page.getByText('核心模块交付稳定')).toBeVisible()
+  const filtered = await page.request.get('/api/performances?month=2026-12&departmentId=3', {
+    headers: { Authorization: `Bearer ${await page.evaluate(() => localStorage.getItem('talent_token'))}` }
+  })
+  expect(filtered.ok()).toBeTruthy()
+  const filteredBody = await filtered.json()
+  expect(filteredBody.data).toHaveLength(1)
+  expect(filteredBody.data[0].employeeName).toBe('许安')
 
   await page.goto('/salaries')
   await expect(page.getByText('核算人数')).toBeVisible()

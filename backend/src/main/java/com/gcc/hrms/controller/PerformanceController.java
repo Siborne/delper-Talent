@@ -30,8 +30,10 @@ public class PerformanceController {
     public ApiResponse<List<PerformanceView>> list(
             @RequestParam(required = false) String month,
             @RequestParam(required = false) Long employeeId,
-            @RequestParam(required = false) String grade) {
-        return ApiResponse.ok(performanceService.list(month, employeeId, grade, CurrentUser.get()));
+            @RequestParam(required = false) String grade,
+            @RequestParam(required = false) Long departmentId) {
+        return ApiResponse.ok(performanceService.list(
+                month, employeeId, grade, departmentId, CurrentUser.get()));
     }
 
     @PostMapping

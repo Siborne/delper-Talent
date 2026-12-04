@@ -21,7 +21,7 @@ const form = reactive({
 async function load() {
   const [userResult, empResult] = await Promise.all([
     userApi.list(),
-    employeeApi.page({ page: 1, size: 1000, status: 'ACTIVE' })
+    employeeApi.options()
   ])
   users.value = userResult.data.data
   employees.value = empResult.data.data.items

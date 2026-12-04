@@ -48,6 +48,8 @@ src/
 | `/profile` | 个人中心 | 全部 |
 | `/my-salary` | 我的工资 | EMPLOYEE、MANAGER |
 
+员工角色只能看到工作台、个人中心和我的工资；部门经理可以看本部门绩效，但看不到全公司薪资管理。
+
 ## 说明
 
 - 菜单过滤只是界面层，真正的权限在后端服务层校验。
@@ -55,6 +57,7 @@ src/
 - 员工头像上传调用后端 `/api/files/upload`，文件写入 SeaweedFS。
 - 截图脚本 `scripts-capture.cjs` 复用本机 Chrome，需要 `playwright-core`，只用于文档截图，不参与构建。
 - 联调测试位于 `e2e/smoke.spec.ts`，使用演示账号，覆盖管理员和员工两种视角。
+- 菜单过滤逻辑在 `src/utils/menu.ts`，有独立单测，避免只靠模板条件判断。
 
 ## 截图
 

@@ -46,7 +46,11 @@ public class PerformanceService {
         this.userMapper = userMapper;
     }
 
-    public List<PerformanceView> list(String month, Long employeeId, String grade, LoginUser user) {
+    public List<PerformanceView> list(String month,
+                                      Long employeeId,
+                                      String grade,
+                                      Long departmentId,
+                                      LoginUser user) {
         LambdaQueryWrapper<Performance> query = new LambdaQueryWrapper<>();
         if (StringUtils.hasText(month)) {
             query.eq(Performance::getMonth, month);
@@ -68,6 +72,9 @@ public class PerformanceService {
 
         return records.stream()
                 .filter(record -> canRead(record, user, employees))
+                .filter(record -> departmentId == null
+                        || (employees.get(record.getEmployeeId()) != null
+                        && departmentId.equals(employees.get(record.getEmployeeId()).getDepartmentId())))
                 .map(record -> {
                     Employee employee = employees.get(record.getEmployeeId());
                     Department department = employee == null ? null : departments.get(employee.getDepartmentId());
@@ -121,7 +128,7 @@ public class PerformanceService {
             performanceMapper.updateById(record);
         }
         Long savedId = record.getId();
-        return list(request.month(), request.employeeId(), null, user).stream()
+        return list(request.month(), request.employeeId(), null, null, user).stream()
                 .filter(view -> view.id().equals(savedId))
                 .findFirst()
                 .orElseThrow();

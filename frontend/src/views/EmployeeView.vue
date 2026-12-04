@@ -12,7 +12,12 @@ const departments = ref<Department[]>([])
 const total = ref(0)
 const page = ref(1)
 const size = ref(10)
-const filters = reactive({ keyword: '', departmentId: undefined as number | undefined, status: '' })
+const filters = reactive({
+  keyword: '',
+  departmentId: undefined as number | undefined,
+  positionType: '',
+  status: ''
+})
 const dialogVisible = ref(false)
 const editingId = ref<number | null>(null)
 const form = reactive({
@@ -43,6 +48,7 @@ async function load() {
       size: size.value,
       keyword: filters.keyword || undefined,
       departmentId: filters.departmentId,
+      positionType: filters.positionType || undefined,
       status: filters.status || undefined
     })
     employees.value = data.data.items
@@ -138,6 +144,7 @@ async function exportCsv() {
 function reset() {
   filters.keyword = ''
   filters.departmentId = undefined
+  filters.positionType = ''
   filters.status = ''
   page.value = 1
   load()
@@ -185,6 +192,9 @@ onMounted(async () => {
         />
         <el-select v-model="filters.departmentId" placeholder="全部部门" clearable style="width: 150px">
           <el-option v-for="d in departments" :key="d.id" :label="d.name" :value="d.id" />
+        </el-select>
+        <el-select v-model="filters.positionType" placeholder="全部岗位" clearable style="width: 150px">
+          <el-option v-for="p in positions" :key="p.value" :label="p.label" :value="p.value" />
         </el-select>
         <el-select v-model="filters.status" placeholder="全部状态" clearable style="width: 130px">
           <el-option label="在职" value="ACTIVE" />

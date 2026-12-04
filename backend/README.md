@@ -51,6 +51,8 @@ src/main/java/com/gcc/hrms/
 - 生成月度工资时先删当月旧记录再批量插入，两步在同一事务内，重复执行结果一致。
 - 权限在服务层用 `CurrentUser.requireRole` 校验，前端菜单不作为安全边界。
 - JWT 带 `employeeId`，员工端只能查询本人数据；退出登录把 token 写入 Redis 黑名单。
+- 部门经理的员工、绩效和工资查询都限制在本人负责的部门；员工只能读取本人档案和工资。
+- 全局异常处理器把参数错误、404、405 和未预期异常统一成 `ApiResponse`，不把堆栈暴露给前端。
 
 ## 接口
 
@@ -89,4 +91,4 @@ src/main/java/com/gcc/hrms/
 .\mvnw.cmd test -Dtest=SalaryServiceTest#developerWithScore92GetsAllowanceAndPerformancePay
 ```
 
-覆盖内容：四岗位津贴与绩效比例、绩效等级边界、个税分档、缺失绩效回退、CSV 转义。
+覆盖内容：四岗位津贴与绩效比例、绩效等级边界、个税分档、缺失绩效回退、CSV 转义，以及基于 Testcontainers 的接口集成测试（登录、权限、数据范围、筛选、导出）。

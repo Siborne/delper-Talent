@@ -16,6 +16,7 @@ import com.gcc.hrms.mapper.PerformanceMapper;
 import com.gcc.hrms.mapper.SalaryRecordMapper;
 import com.gcc.hrms.entity.Performance;
 import com.gcc.hrms.entity.SalaryRecord;
+import com.gcc.hrms.security.LoginUser;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,7 +45,13 @@ public class EmployeeService {
         this.salaryRecordMapper = salaryRecordMapper;
     }
 
-    public PageResult<EmployeeView> page(int page, int size, String keyword, Long departmentId, String status) {
+    public PageResult<EmployeeView> page(int page,
+                                         int size,
+                                         String keyword,
+                                         Long departmentId,
+                                         String positionType,
+                                         String status,
+                                         LoginUser viewer) {
         LambdaQueryWrapper<Employee> query = new LambdaQueryWrapper<>();
         if (StringUtils.hasText(keyword)) {
             query.and(wrapper -> wrapper
@@ -55,8 +62,21 @@ public class EmployeeService {
         if (departmentId != null) {
             query.eq(Employee::getDepartmentId, departmentId);
         }
+        if (StringUtils.hasText(positionType)) {
+            validatePosition(positionType);
+            query.eq(Employee::getPositionType, positionType);
+        }
         if (StringUtils.hasText(status)) {
             query.eq(Employee::getStatus, status);
+        }
+        Long managerDepartmentId = managerDepartmentId(viewer);
+        if (managerDepartmentId != null) {
+            query.eq(Employee::getDepartmentId, managerDepartmentId);
+        } else if ("EMPLOYEE".equals(viewer.role())) {
+            if (viewer.employeeId() == null) {
+                return new PageResult<>(List.of(), 0, page, size);
+            }
+            query.eq(Employee::getId, viewer.employeeId());
         }
         query.orderByAsc(Employee::getId);
         IPage<Employee> result = employeeMapper.selectPage(new Page<>(page, size), query);
@@ -70,6 +90,14 @@ public class EmployeeService {
 
     public EmployeeView get(Long id) {
         Employee employee = require(id);
+        return toView(employee, departmentMapper.selectById(employee.getDepartmentId()));
+    }
+
+    public EmployeeView get(Long id, LoginUser viewer) {
+        Employee employee = require(id);
+        if (!canView(employee, viewer)) {
+            throw new BusinessException(HttpStatus.FORBIDDEN, "没有查看该员工的权限");
+        }
         return toView(employee, departmentMapper.selectById(employee.getDepartmentId()));
     }
 
@@ -173,5 +201,27 @@ public class EmployeeService {
         } catch (IllegalArgumentException ex) {
             throw new BusinessException("岗位类型不正确");
         }
+    }
+
+    private boolean canView(Employee employee, LoginUser viewer) {
+        Long managerDepartmentId = managerDepartmentId(viewer);
+        if (managerDepartmentId != null) {
+            return managerDepartmentId.equals(employee.getDepartmentId());
+        }
+        if ("EMPLOYEE".equals(viewer.role())) {
+            return viewer.employeeId() != null && viewer.employeeId().equals(employee.getId());
+        }
+        return "ADMIN".equals(viewer.role()) || "HR".equals(viewer.role());
+    }
+
+    private Long managerDepartmentId(LoginUser viewer) {
+        if (!"MANAGER".equals(viewer.role()) || viewer.employeeId() == null) {
+            return null;
+        }
+        return departmentMapper.selectList(null).stream()
+                .filter(department -> viewer.employeeId().equals(department.getManagerEmployeeId()))
+                .map(Department::getId)
+                .findFirst()
+                .orElse(-1L);
     }
 }

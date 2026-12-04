@@ -18,7 +18,7 @@ async function load() {
   try {
     const [deptResult, empResult] = await Promise.all([
       departmentApi.list(),
-      employeeApi.page({ page: 1, size: 1000, status: 'ACTIVE' })
+      employeeApi.options()
     ])
     departments.value = deptResult.data.data
     employees.value = empResult.data.data.items

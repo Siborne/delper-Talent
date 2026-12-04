@@ -43,6 +43,7 @@ public class SalaryController {
 
     @GetMapping("/summary")
     public ApiResponse<SalarySummary> summary(@RequestParam String month) {
+        CurrentUser.requireRole("ADMIN", "HR", "MANAGER");
         return ApiResponse.ok(salaryRecordService.summary(month, CurrentUser.get()));
     }
 

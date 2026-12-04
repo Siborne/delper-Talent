@@ -32,7 +32,8 @@ public class ExportController {
     @GetMapping("/export")
     public ResponseEntity<byte[]> export(@RequestParam(required = false) Long departmentId) {
         CurrentUser.requireRole("ADMIN", "HR");
-        PageResult<EmployeeView> page = employeeService.page(1, 10000, null, departmentId, null);
+        PageResult<EmployeeView> page = employeeService.page(
+                1, 10000, null, departmentId, null, null, CurrentUser.get());
         List<List<String>> rows = new ArrayList<>();
         for (EmployeeView employee : page.items()) {
             rows.add(List.of(
