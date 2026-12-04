@@ -9,15 +9,16 @@ controller -> service -> mapper -> MySQL
                  +-> cache (Redis)
 ```
 
-Controller 只处理参数校验和响应转换。业务规则放在 service，状态流转集中在 `ApplicationWorkflow`，文件访问通过 `FileStorage` 接口隔离。
+Controller 只处理参数校验和响应转换。业务规则放在 service，薪资计算通过 `SalaryCalculator` 接口隔离，文件访问通过 `FileStorage` 接口隔离。
 
 ## 角色
 
 | 角色 | 能力 |
 |---|---|
-| `JOB_SEEKER` | 维护简历、浏览职位、投递、查看面试与通知 |
-| `RECRUITER` | 维护企业资料、发布职位、筛选候选人、安排面试 |
-| `ADMIN` | 审核企业、审核职位、管理用户、查看统计 |
+| `EMPLOYEE` | 查看本人档案、绩效和工资条，修改联系方式 |
+| `MANAGER` | 查看本部门员工、录入本部门绩效、查看本部门薪资汇总 |
+| `HR` | 维护员工、部门、绩效和薪资，不能管理账号 |
+| `ADMIN` | 全部功能，包括账号管理 |
 
 ## 数据范围
 
@@ -32,4 +33,4 @@ Controller 只处理参数校验和响应转换。业务规则放在 service，�
 
 ## 中间件
 
-MySQL 存业务数据，Redis 缓存职位列表和登录黑名单，SeaweedFS 通过 S3 兼容接口存简历附件与企业 Logo。三者都由 `docker-compose.yml` 管理，数据写入命名卷。
+MySQL 存业务数据，Redis 保存登录失败计数和 token 黑名单，SeaweedFS 通过 S3 兼容接口存员工头像。三者都由 `docker-compose.yml` 管理，数据写入命名卷。

@@ -35,6 +35,6 @@ app:
     endpoint: ${STORAGE_ENDPOINT:http://127.0.0.1:8333}
     access-key: ${STORAGE_ACCESS_KEY:talent-access-key}
     secret-key: ${STORAGE_SECRET_KEY:talent-secret-key}
-    bucket: ${STORAGE_BUCKET:talent-files}
+    bucket: ${STORAGE_BUCKET:hrms-files}
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:5199,http://127.0.0.1:5199}

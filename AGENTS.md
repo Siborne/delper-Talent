@@ -4,7 +4,7 @@
 
 | 项目 | 内容 |
 |------|------|
-| 项目目标 | 人才招聘与求职服务平台，覆盖企业发布职位、求职者投递、面试流转和平台审核 |
+| 项目目标 | 人力资源管理系统，覆盖员工花名册、部门、绩效、薪资核算和角色权限 |
 | 技术栈 / 运行时 | Java 21、Spring Boot 3.4、MyBatis-Plus、Vue 3、Vite、TypeScript |
 | 包管理器 | Maven Wrapper、npm |
 | 安装依赖 | `backend\mvnw.cmd -q -DskipTests dependency:go-offline`、`npm --prefix frontend install` |
