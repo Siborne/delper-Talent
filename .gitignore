@@ -1,0 +1,28 @@
+# Build output
+backend/target/
+target/
+frontend/dist/
+frontend/node_modules/
+frontend/docs/
+frontend/scripts-capture.cjs
+frontend/scripts-capture2.cjs
+frontend/scripts-debug.cjs
+*.tsbuildinfo
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Environment
+.env
+.env.local
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Uploaded files and local middleware data
+uploads/
+data/

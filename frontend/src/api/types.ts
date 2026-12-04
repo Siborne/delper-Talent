@@ -1,0 +1,114 @@
+export type Role = 'ADMIN' | 'HR' | 'MANAGER' | 'EMPLOYEE'
+
+export interface LoginResult {
+  token: string
+  userId: number
+  displayName: string
+  role: Role
+  employeeId?: number
+}
+
+export interface Employee {
+  id: number
+  empNo: string
+  name: string
+  gender: string
+  birthDate?: string
+  phone?: string
+  email?: string
+  departmentId: number
+  departmentName?: string
+  positionType: string
+  positionLabel: string
+  hireDate: string
+  status: string
+  baseSalary: number
+  avatarUrl?: string
+}
+
+export interface Department {
+  id: number
+  name: string
+  managerEmployeeId?: number
+  managerName?: string
+  description?: string
+  employeeCount: number
+  salaryTotal: number
+}
+
+export interface PageResult<T> {
+  items: T[]
+  total: number
+  page: number
+  size: number
+}
+
+export interface Performance {
+  id: number
+  employeeId: number
+  empNo: string
+  employeeName: string
+  departmentName?: string
+  month: string
+  score: number
+  grade: string
+  reviewerName?: string
+  comment?: string
+}
+
+export interface PerformanceStats {
+  total: number
+  averageScore: number
+  gradeCounts: Record<string, number>
+}
+
+export interface Salary {
+  id: number
+  employeeId: number
+  empNo: string
+  employeeName: string
+  departmentName?: string
+  positionLabel: string
+  month: string
+  baseSalary: number
+  positionAllowance: number
+  performancePay: number
+  grossSalary: number
+  socialInsurance: number
+  taxableIncome: number
+  tax: number
+  netSalary: number
+  performanceMissing: boolean
+}
+
+export interface SalarySummary {
+  month: string
+  employeeCount: number
+  totalGross: number
+  totalNet: number
+  totalTax: number
+  departments: Array<{
+    departmentId: number
+    departmentName: string
+    employeeCount: number
+    totalNet: number
+  }>
+}
+
+export interface DashboardSummary {
+  employeeCount: number
+  activeEmployeeCount: number
+  departmentCount: number
+  pendingPerformanceCount: number
+  currentMonthNetSalary: number
+}
+
+export interface SysUser {
+  id: number
+  username: string
+  displayName: string
+  role: Role
+  employeeId?: number
+  employeeName?: string
+  status: string
+}

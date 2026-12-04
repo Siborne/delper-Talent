@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Delper Talent · 人力资源管理系统</title>
+    <meta name="description" content="面向政企 HR 的员工、部门、绩效与薪资一体化系统" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="nav">
+      <div class="nav-inner">
+        <a class="brand" href="#top">
+          <span class="mark">D</span>
+          <span>Delper Talent</span>
+        </a>
+        <nav class="links">
+          <a href="#modules">功能</a>
+          <a href="#salary">薪资规则</a>
+          <a href="#screens">界面</a>
+          <a href="#start">启动</a>
+        </nav>
+        <a class="nav-cta" href="http://localhost:5199/login">进入系统</a>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="kicker">面向对象程序设计 · 课程作品</p>
+          <h1>把员工、绩效和工资<br />放进同一张工作台</h1>
+          <p class="lead">
+            政企 HR 的花名册与薪资系统。四类角色控制访问，四种岗位使用不同核算规则，
+            从入职、绩效到工资条形成一条可验证的链路。
+          </p>
+          <div class="hero-actions">
+            <a class="primary" href="http://localhost:5199/login">打开工作台</a>
+            <a class="ghost" href="https://github.com/Siborne/delper-Talent">查看源码</a>
+          </div>
+          <div class="metrics">
+            <div><strong>4</strong><span>角色权限</span></div>
+            <div><strong>4</strong><span>岗位策略</span></div>
+            <div><strong>5</strong><span>核心数据表</span></div>
+            <div><strong>1</strong><span>单体后端</span></div>
+          </div>
+        </div>
+        <div class="hero-art">
+          <div class="art-card">
+            <div class="art-head">
+              <span>2026-12 工资核算</span>
+              <span class="pill">已生成</span>
+            </div>
+            <div class="art-row">
+              <span>研发部</span><span>陈默</span><strong>¥19,378.00</strong>
+            </div>
+            <div class="art-row">
+              <span>产品部</span><span>林晓</span><strong>¥18,666.00</strong>
+            </div>
+            <div class="art-row">
+              <span>研发部</span><span>周岚</span><strong>¥12,896.00</strong>
+            </div>
+            <div class="art-row">
+              <span>行政部</span><span>许安</span><strong>¥9,219.50</strong>
+            </div>
+            <div class="art-total">
+              <span>实发合计</span><strong>¥60,159.50</strong>
+            </div>
+          </div>
+          <div class="art-chip">绩效系数直接进入工资计算</div>
+        </div>
+      </section>
+
+      <section id="modules" class="section">
+        <div class="section-head">
+          <p class="kicker">MODULES</p>
+          <h2>五个模块，一条业务闭环</h2>
+        </div>
+        <div class="cards">
+          <article>
+            <span class="index">01</span>
+            <h3>员工花名册</h3>
+            <p>入职、调岗、离职、筛选和分页，工号由数据库自增生成，删除有保护。</p>
+          </article>
+          <article>
+            <span class="index">02</span>
+            <h3>部门管理</h3>
+            <p>部门人数和基本工资合计实时汇总，非空部门禁止删除。</p>
+          </article>
+          <article>
+            <span class="index">03</span>
+            <h3>绩效管理</h3>
+            <p>0–100 分自动映射 S/A/B/C/D，同月重复录入覆盖，统计平均分和等级分布。</p>
+          </article>
+          <article>
+            <span class="index">04</span>
+            <h3>薪资核算</h3>
+            <p>岗位津贴、绩效工资、社保和个税分步计算，按月重算幂等。</p>
+          </article>
+          <article>
+            <span class="index">05</span>
+            <h3>权限与账号</h3>
+            <p>管理员、HR、部门经理、员工四类角色，服务层校验，前端菜单只做隐藏。</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="salary" class="section split">
+        <div>
+          <p class="kicker">SALARY RULES</p>
+          <h2>岗位差异用多态表达，不在 service 里堆 if</h2>
+          <p class="body">
+            每个岗位实现同一个 <code>SalaryCalculator</code> 接口，负责津贴和绩效工资。
+            新增岗位只需要增加枚举项和实现类，工资主流程不变。
+          </p>
+          <ul class="rule-list">
+            <li><span>开发工程师</span><strong>津贴 1500 · 绩效 20%</strong></li>
+            <li><span>测试工程师</span><strong>津贴 1000 · 绩效 15%</strong></li>
+            <li><span>产品经理</span><strong>津贴 2000 · 绩效 25%</strong></li>
+            <li><span>行政专员</span><strong>津贴 500 · 绩效 10%</strong></li>
+          </ul>
+        </div>
+        <div class="formula">
+          <div class="formula-title">计算顺序</div>
+          <ol>
+            <li>基本工资 + 岗位津贴 + 绩效工资</li>
+            <li>应发合计 − 社保（基本工资 × 10.5%）</li>
+            <li>应纳税所得额 − 5000 − 社保</li>
+            <li>按月度税率表计算个税</li>
+            <li>应发 − 社保 − 个税 = 实发</li>
+          </ol>
+          <div class="formula-note">未录入绩效时按 B 级系数 1.0 计算，并标记提醒。</div>
+        </div>
+      </section>
+
+      <section id="screens" class="section">
+        <div class="section-head">
+          <p class="kicker">SCREENS</p>
+          <h2>工作台不是一张静态图</h2>
+          <p class="body">以下截图来自实际运行的服务，数据来自 MySQL 种子库。</p>
+        </div>
+        <div class="shots">
+          <figure>
+            <img src="../docs/screenshots/dashboard.png" alt="工作台" />
+            <figcaption>工作台：员工、部门、工资进度</figcaption>
+          </figure>
+          <figure>
+            <img src="../docs/screenshots/employees.png" alt="员工管理" />
+            <figcaption>员工花名册：筛选、编辑、离职</figcaption>
+          </figure>
+          <figure>
+            <img src="../docs/screenshots/salaries.png" alt="薪资管理" />
+            <figcaption>薪资核算：四岗位结果与部门汇总</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="start" class="section start">
+        <div>
+          <p class="kicker">GET STARTED</p>
+          <h2>三条命令启动</h2>
+          <p class="body">
+            中间件全部在 Docker 中。换机器只需要 Docker、JDK 21 和 Node 22。
+          </p>
+        </div>
+        <pre><code>docker compose up -d
+cd backend &amp;&amp; ./mvnw spring-boot:run
+cd frontend &amp;&amp; npm install &amp;&amp; npm run dev</code></pre>
+        <div class="accounts">
+          <div><span>管理员</span><code>admin / Admin123!</code></div>
+          <div><span>HR</span><code>hr / Talent123!</code></div>
+          <div><span>部门经理</span><code>manager / Talent123!</code></div>
+          <div><span>员工</span><code>employee / Talent123!</code></div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>Delper Talent · 人力资源管理系统</span>
+      <span>Java 21 · Spring Boot 3 · Vue 3 · MySQL · Redis · SeaweedFS</span>
+    </footer>
+  </body>
+</html>

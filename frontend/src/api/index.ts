@@ -1,0 +1,82 @@
+import http from './http'
+import type { ApiResponse } from './http'
+import type {
+  DashboardSummary,
+  Department,
+  Employee,
+  LoginResult,
+  PageResult,
+  Performance,
+  PerformanceStats,
+  Salary,
+  SalarySummary,
+  SysUser
+} from './types'
+
+export const authApi = {
+  login: (username: string, password: string) =>
+    http.post<ApiResponse<LoginResult>>('/auth/login', { username, password }),
+  logout: () => http.post('/auth/logout'),
+  me: () => http.get<ApiResponse<LoginResult>>('/auth/me')
+}
+
+export const employeeApi = {
+  page: (params: Record<string, unknown>) =>
+    http.get<ApiResponse<PageResult<Employee>>>('/employees', { params }),
+  get: (id: number) => http.get<ApiResponse<Employee>>(`/employees/${id}`),
+  create: (data: Record<string, unknown>) =>
+    http.post<ApiResponse<Employee>>('/employees', data),
+  update: (id: number, data: Record<string, unknown>) =>
+    http.put<ApiResponse<Employee>>(`/employees/${id}`, data),
+  resign: (id: number) => http.post(`/employees/${id}/resign`),
+  remove: (id: number) => http.delete(`/employees/${id}`),
+  exportCsv: (departmentId?: number) =>
+    http.get('/employees/export', { params: { departmentId }, responseType: 'blob' })
+}
+
+export const departmentApi = {
+  list: () => http.get<ApiResponse<Department[]>>('/departments'),
+  create: (data: Record<string, unknown>) =>
+    http.post<ApiResponse<Department>>('/departments', data),
+  update: (id: number, data: Record<string, unknown>) =>
+    http.put<ApiResponse<Department>>(`/departments/${id}`, data),
+  remove: (id: number) => http.delete(`/departments/${id}`)
+}
+
+export const performanceApi = {
+  list: (params: Record<string, unknown>) =>
+    http.get<ApiResponse<Performance[]>>('/performances', { params }),
+  save: (data: Record<string, unknown>) =>
+    http.post<ApiResponse<Performance>>('/performances', data),
+  stats: (params: Record<string, unknown>) =>
+    http.get<ApiResponse<PerformanceStats>>('/performances/stats', { params })
+}
+
+export const salaryApi = {
+  list: (params: Record<string, unknown>) =>
+    http.get<ApiResponse<Salary[]>>('/salaries', { params }),
+  generate: (month: string) =>
+    http.post<ApiResponse<{ month: string; generated: number }>>('/salaries', { month }),
+  summary: (month: string) =>
+    http.get<ApiResponse<SalarySummary>>('/salaries/summary', { params: { month } }),
+  mine: (month: string) =>
+    http.get<ApiResponse<Salary>>('/salaries/me', { params: { month } })
+}
+
+export const dashboardApi = {
+  summary: () => http.get<ApiResponse<DashboardSummary>>('/dashboard/summary')
+}
+
+export const userApi = {
+  list: () => http.get<ApiResponse<SysUser[]>>('/users'),
+  create: (data: Record<string, unknown>) =>
+    http.post<ApiResponse<SysUser>>('/users', data),
+  update: (id: number, data: Record<string, unknown>) => http.put(`/users/${id}`, data),
+  toggle: (id: number, enabled: boolean) =>
+    http.put(`/users/${id}/status`, null, { params: { enabled } })
+}
+
+export const profileApi = {
+  get: () => http.get<ApiResponse<Employee>>('/profile'),
+  update: (data: Record<string, unknown>) => http.put<ApiResponse<Employee>>('/profile', data)
+}

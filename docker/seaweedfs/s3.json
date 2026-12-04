@@ -1,0 +1,20 @@
+{
+  "identities": [
+    {
+      "name": "talent",
+      "credentials": [
+        {
+          "accessKey": "talent-access-key",
+          "secretKey": "talent-secret-key"
+        }
+      ],
+      "actions": [
+        "Admin",
+        "Read",
+        "Write",
+        "List",
+        "Tagging"
+      ]
+    }
+  ]
+}
