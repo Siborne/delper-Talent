@@ -42,8 +42,15 @@ public class ProfileController {
             throw new BusinessException("当前账号未关联员工，无法修改联系方式");
         }
         Employee employee = employeeService.require(user.employeeId());
-        employee.setPhone(body.get("phone"));
-        employee.setEmail(body.get("email"));
+        if (body.containsKey("phone")) {
+            employee.setPhone(body.get("phone"));
+        }
+        if (body.containsKey("email")) {
+            employee.setEmail(body.get("email"));
+        }
+        if (body.containsKey("avatarUrl")) {
+            employee.setAvatarUrl(body.get("avatarUrl"));
+        }
         employeeMapper.updateById(employee);
         return ApiResponse.ok(toProfile(user));
     }

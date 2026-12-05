@@ -2,9 +2,9 @@
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus, Search, Download, Upload } from '@element-plus/icons-vue'
-import { departmentApi, employeeApi } from '@/api'
+import { departmentApi, employeeApi, exportApi } from '@/api'
 import type { Department, Employee } from '@/api/types'
-import { money, statusLabel } from '@/utils/format'
+import { downloadBlob, money, statusLabel } from '@/utils/format'
 
 const loading = ref(false)
 const employees = ref<Employee[]>([])
@@ -141,6 +141,12 @@ async function exportCsv() {
   URL.revokeObjectURL(url)
 }
 
+async function exportExcel() {
+  const { data } = await exportApi.employees()
+  downloadBlob(data as Blob, '员工花名册.xlsx')
+  ElMessage.success('已导出 Excel')
+}
+
 function reset() {
   filters.keyword = ''
   filters.departmentId = undefined
@@ -175,6 +181,7 @@ onMounted(async () => {
       </div>
       <div class="toolbar">
         <el-button :icon="Download" @click="exportCsv">导出 CSV</el-button>
+        <el-button :icon="Download" @click="exportExcel">导出 Excel</el-button>
         <el-button type="primary" :icon="Plus" @click="openCreate">新增员工</el-button>
       </div>
     </div>

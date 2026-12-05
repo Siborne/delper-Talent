@@ -19,12 +19,14 @@ public class SalaryAdjustmentRequest {
     private BigDecimal targetSalary;
     private String reason;
     private String status;
+    private Long submitterUserId;
     private Long managerUserId;
     private String managerComment;
     private LocalDateTime managerReviewedAt;
     private Long hrUserId;
     private String hrComment;
     private LocalDateTime hrReviewedAt;
+    private LocalDateTime revokedAt;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

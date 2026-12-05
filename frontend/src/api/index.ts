@@ -2,6 +2,7 @@ import http from './http'
 import type { ApiResponse } from './http'
 import type {
   DashboardSummary,
+  DashboardCharts,
   Department,
   Employee,
   LoginResult,
@@ -72,7 +73,14 @@ export const salaryApi = {
 }
 
 export const dashboardApi = {
-  summary: () => http.get<ApiResponse<DashboardSummary>>('/dashboard/summary')
+  summary: () => http.get<ApiResponse<DashboardSummary>>('/dashboard/summary'),
+  charts: () => http.get<ApiResponse<DashboardCharts>>('/dashboard/charts')
+}
+
+export const exportApi = {
+  employees: () => http.get('/exports/employees', { responseType: 'blob' }),
+  salaries: (month: string) =>
+    http.get('/exports/salaries', { params: { month }, responseType: 'blob' })
 }
 
 export const userApi = {
@@ -94,5 +102,7 @@ export const raiseApi = {
   submit: (data: { targetSalary: number; reason: string }) =>
     http.post<ApiResponse<Raise>>('/raises', data),
   review: (id: number, data: { decision: 'APPROVE' | 'REJECT'; comment?: string }) =>
-    http.post<ApiResponse<Raise>>(`/raises/${id}/review`, data)
+    http.post<ApiResponse<Raise>>(`/raises/${id}/review`, data),
+  revoke: (id: number) => http.post<ApiResponse<Raise>>(`/raises/${id}/revoke`),
+  sendBack: (id: number) => http.post<ApiResponse<Raise>>(`/raises/${id}/send-back`)
 }

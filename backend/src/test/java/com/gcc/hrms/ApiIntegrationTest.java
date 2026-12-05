@@ -158,6 +158,78 @@ class ApiIntegrationTest {
     }
 
     @Test
+    void employeeCanRevokePendingRaise() throws Exception {
+        String token = token("employee", "Talent123!");
+        clearPendingRaise(token);
+        JsonNode submitted = postJson("/api/raises", token,
+                "{\"targetSalary\":20000,\"reason\":\"希望调整薪资\"}", 200);
+        long raiseId = submitted.path("data").path("id").asLong();
+
+        String response = mockMvc.perform(post("/api/raises/" + raiseId + "/revoke")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        JsonNode body = objectMapper.readTree(response);
+
+        assertThat(body.path("data").path("status").asText()).isEqualTo("REVOKED");
+    }
+
+    @Test
+    void hrCanSendBackManagerApprovedRaise() throws Exception {
+        String employeeToken = token("employee", "Talent123!");
+        clearPendingRaise(employeeToken);
+        JsonNode submitted = postJson("/api/raises", employeeToken,
+                "{\"targetSalary\":30000,\"reason\":\"承担了额外职责\"}", 200);
+        long raiseId = submitted.path("data").path("id").asLong();
+
+        String managerToken = token("manager", "Talent123!");
+        postJson("/api/raises/" + raiseId + "/review", managerToken,
+                "{\"decision\":\"APPROVE\"}", 200);
+
+        String hrToken = token("hr", "Talent123!");
+        String response = mockMvc.perform(post("/api/raises/" + raiseId + "/send-back")
+                        .header("Authorization", "Bearer " + hrToken))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        JsonNode body = objectMapper.readTree(response);
+
+        assertThat(body.path("data").path("status").asText()).isEqualTo("PENDING_MANAGER");
+        assertThat(body.path("data").path("managerName").asText()).isEmpty();
+
+        mockMvc.perform(post("/api/raises/" + raiseId + "/revoke")
+                        .header("Authorization", "Bearer " + employeeToken))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void adminProfileIsBoundToEmployee() throws Exception {
+        String token = token("admin", "Admin123!");
+
+        JsonNode body = getJson("/api/profile", token);
+
+        assertThat(body.path("data").path("employee").path("name").asText()).isEqualTo("方舟");
+    }
+
+    @Test
+    void salaryExportReturnsXlsx() throws Exception {
+        String token = token("admin", "Admin123!");
+        postJson("/api/salaries", token, "{\"month\":\"2026-12\"}", 200);
+
+        byte[] body = mockMvc.perform(get("/api/exports/salaries?month=2026-12")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsByteArray();
+
+        assertThat(body).startsWith((byte) 0x50, (byte) 0x4B);
+    }
+
+    @Test
     void performanceDepartmentFilterIsApplied() throws Exception {
         String token = token("admin", "Admin123!");
 
@@ -194,6 +266,17 @@ class ApiIntegrationTest {
 
     private String token(String username, String password) throws Exception {
         return login(username, password).path("data").path("token").asText();
+    }
+
+    private void clearPendingRaise(String token) throws Exception {
+        JsonNode raises = getJson("/api/raises", token);
+        for (JsonNode raise : raises.path("data")) {
+            String status = raise.path("status").asText();
+            if ("PENDING_MANAGER".equals(status)) {
+                mockMvc.perform(post("/api/raises/" + raise.path("id").asLong() + "/revoke")
+                        .header("Authorization", "Bearer " + token));
+            }
+        }
     }
 
     private JsonNode login(String username, String password) throws Exception {

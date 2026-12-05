@@ -80,12 +80,14 @@ CREATE TABLE salary_adjustment_request (
   target_salary DECIMAL(12,2) NOT NULL,
   reason VARCHAR(512) NOT NULL,
   status VARCHAR(24) NOT NULL DEFAULT 'PENDING_MANAGER',
+  submitter_user_id BIGINT NULL,
   manager_user_id BIGINT NULL,
   manager_comment VARCHAR(256) NULL,
   manager_reviewed_at DATETIME NULL,
   hr_user_id BIGINT NULL,
   hr_comment VARCHAR(256) NULL,
   hr_reviewed_at DATETIME NULL,
+  revoked_at DATETIME NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -99,11 +101,13 @@ INSERT INTO employee (id, emp_no, name, gender, department_id, position_type, hi
   (1, 'EMP0001', '陈默', 'MALE', 1, 'DEVELOPER', '2021-07-01', 'ACTIVE', 18000.00),
   (2, 'EMP0002', '林晓', 'FEMALE', 2, 'PRODUCT_MANAGER', '2022-03-15', 'ACTIVE', 16000.00),
   (3, 'EMP0003', '周岚', 'FEMALE', 1, 'TESTER', '2023-06-01', 'ACTIVE', 12000.00),
-  (4, 'EMP0004', '许安', 'MALE', 3, 'ADMIN_STAFF', '2020-09-01', 'ACTIVE', 9000.00);
+  (4, 'EMP0004', '许安', 'MALE', 3, 'ADMIN_STAFF', '2020-09-01', 'ACTIVE', 9000.00),
+  (5, 'EMP0005', '方舟', 'FEMALE', 3, 'ADMIN_STAFF', '2020-04-20', 'ACTIVE', 12000.00),
+  (6, 'EMP0006', '苏晴', 'FEMALE', 3, 'ADMIN_STAFF', '2021-03-01', 'ACTIVE', 9000.00);
 
 INSERT INTO sys_user (id, username, password_hash, display_name, role, employee_id) VALUES
-  (1, 'admin', '$2b$12$1LqaqMhJtydEpFbATBNo0.304Nn5rBhJFhe6jGb3GAkHmC8smEh4G', '系统管理员', 'ADMIN', NULL),
-  (2, 'hr', '$2b$12$V3F4rkrUuOLIHic0qhB.C.dwflPwhDVTGWNaeOUE.bOBe2fIF58ca', 'HR 林晓', 'HR', NULL),
+  (1, 'admin', '$2b$12$1LqaqMhJtydEpFbATBNo0.304Nn5rBhJFhe6jGb3GAkHmC8smEh4G', '系统管理员 方舟', 'ADMIN', 5),
+  (2, 'hr', '$2b$12$V3F4rkrUuOLIHic0qhB.C.dwflPwhDVTGWNaeOUE.bOBe2fIF58ca', 'HR 苏晴', 'HR', 6),
   (3, 'manager', '$2b$12$V3F4rkrUuOLIHic0qhB.C.dwflPwhDVTGWNaeOUE.bOBe2fIF58ca', '研发经理 陈默', 'MANAGER', 1),
   (4, 'employee', '$2b$12$V3F4rkrUuOLIHic0qhB.C.dwflPwhDVTGWNaeOUE.bOBe2fIF58ca', '测试 周岚', 'EMPLOYEE', 3);
 

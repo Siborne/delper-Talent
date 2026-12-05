@@ -41,4 +41,14 @@ public class RaiseController {
                                          @Valid @RequestBody RaiseReviewRequest request) {
         return ApiResponse.ok(raiseService.review(id, request, CurrentUser.get()));
     }
+
+    @PostMapping("/{id}/revoke")
+    public ApiResponse<RaiseView> revoke(@PathVariable Long id) {
+        return ApiResponse.ok(raiseService.revoke(id, CurrentUser.get()));
+    }
+
+    @PostMapping("/{id}/send-back")
+    public ApiResponse<RaiseView> sendBack(@PathVariable Long id) {
+        return ApiResponse.ok(raiseService.sendBack(id, CurrentUser.get()));
+    }
 }

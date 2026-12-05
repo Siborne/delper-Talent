@@ -13,12 +13,15 @@ public record RaiseView(
         BigDecimal targetSalary,
         String reason,
         String status,
+        String submitterName,
+        LocalDateTime submittedAt,
         String managerName,
         String managerComment,
         LocalDateTime managerReviewedAt,
         String hrName,
         String hrComment,
         LocalDateTime hrReviewedAt,
+        LocalDateTime revokedAt,
         LocalDateTime createdAt
 ) {
 }

@@ -33,6 +33,7 @@ public class RaiseService {
     public static final String PENDING_HR = "PENDING_HR";
     public static final String APPROVED = "APPROVED";
     public static final String REJECTED = "REJECTED";
+    public static final String REVOKED = "REVOKED";
 
     private final SalaryAdjustmentRequestMapper requestMapper;
     private final EmployeeMapper employeeMapper;
@@ -74,6 +75,7 @@ public class RaiseService {
         entity.setTargetSalary(target);
         entity.setReason(request.reason().trim());
         entity.setStatus(PENDING_MANAGER);
+        entity.setSubmitterUserId(user.id());
         requestMapper.insert(entity);
         return view(entity);
     }
@@ -135,6 +137,51 @@ public class RaiseService {
         return view(entity);
     }
 
+    @Transactional
+    public RaiseView revoke(Long id, LoginUser user) {
+        SalaryAdjustmentRequest entity = requestMapper.selectById(id);
+        if (entity == null) {
+            throw new BusinessException(HttpStatus.NOT_FOUND, "调薪申请不存在");
+        }
+        if (!PENDING_MANAGER.equals(entity.getStatus())) {
+            throw new BusinessException("只有待经理审批的申请可以撤销");
+        }
+        if (!user.id().equals(entity.getSubmitterUserId())) {
+            throw new BusinessException(HttpStatus.FORBIDDEN, "只能撤销本人提交的申请");
+        }
+        entity.setStatus(REVOKED);
+        entity.setRevokedAt(LocalDateTime.now());
+        requestMapper.updateById(entity);
+        return view(entity);
+    }
+
+    @Transactional
+    public RaiseView sendBack(Long id, LoginUser user) {
+        SalaryAdjustmentRequest entity = requestMapper.selectById(id);
+        if (entity == null) {
+            throw new BusinessException(HttpStatus.NOT_FOUND, "调薪申请不存在");
+        }
+        if (!PENDING_HR.equals(entity.getStatus())) {
+            throw new BusinessException("只有待 HR 审批的申请可以打回经理");
+        }
+        if (!"HR".equals(user.role()) && !"ADMIN".equals(user.role())) {
+            throw new BusinessException(HttpStatus.FORBIDDEN, "没有打回该申请的权限");
+        }
+        entity.setStatus(PENDING_MANAGER);
+        entity.setHrUserId(user.id());
+        entity.setHrComment("HR 打回，请部门经理重新确认");
+        entity.setHrReviewedAt(LocalDateTime.now());
+        requestMapper.sendBackToManager(
+                entity.getId(),
+                PENDING_MANAGER,
+                user.id(),
+                "HR 打回，请部门经理重新确认",
+                LocalDateTime.now()
+        );
+        entity = requestMapper.selectById(id);
+        return view(entity);
+    }
+
     private List<Long> departmentMembers(LoginUser user) {
         if (user.employeeId() == null) {
             return List.of();
@@ -169,6 +216,7 @@ public class RaiseService {
                 .collect(Collectors.toMap(SysUser::getId, Function.identity()));
         SysUser manager = entity.getManagerUserId() == null ? null : users.get(entity.getManagerUserId());
         SysUser hr = entity.getHrUserId() == null ? null : users.get(entity.getHrUserId());
+        SysUser submitter = entity.getSubmitterUserId() == null ? null : users.get(entity.getSubmitterUserId());
         return new RaiseView(
                 entity.getId(),
                 entity.getEmployeeId(),
@@ -179,12 +227,15 @@ public class RaiseService {
                 entity.getTargetSalary(),
                 entity.getReason(),
                 entity.getStatus(),
+                submitter == null ? null : submitter.getDisplayName(),
+                entity.getCreatedAt(),
                 manager == null ? null : manager.getDisplayName(),
                 entity.getManagerComment(),
                 entity.getManagerReviewedAt(),
                 hr == null ? null : hr.getDisplayName(),
                 entity.getHrComment(),
                 entity.getHrReviewedAt(),
+                entity.getRevokedAt(),
                 entity.getCreatedAt()
         );
     }

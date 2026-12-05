@@ -2,19 +2,24 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { dashboardApi, salaryApi } from '@/api'
-import type { DashboardSummary, Salary } from '@/api/types'
+import type { DashboardCharts, DashboardSummary, Salary } from '@/api/types'
+import type { EChartsOption } from 'echarts'
+import ChartCard from '@/components/ChartCard.vue'
 import { useAuthStore } from '@/stores/auth'
 import { currentMonth, money, roleLabel } from '@/utils/format'
 
 const router = useRouter()
 const auth = useAuthStore()
 const summary = ref<DashboardSummary | null>(null)
+const charts = ref<DashboardCharts | null>(null)
 const salaries = ref<Salary[]>([])
 const month = currentMonth()
 
 onMounted(async () => {
   const { data } = await dashboardApi.summary()
   summary.value = data.data
+  const chartResult = await dashboardApi.charts()
+  charts.value = chartResult.data.data
   if (auth.role === 'EMPLOYEE') {
     const result = await salaryApi.list({ month })
     salaries.value = result.data.data
@@ -32,6 +37,95 @@ const cards = computed(() => {
     { key: 'pendingPerformanceCount', label: '本月待核工资', suffix: '人' }
   ]
 })
+
+const palette = ['#0284c7', '#0ea5e9', '#38bdf8', '#7dd3fc', '#bae6fd', '#0369a1']
+
+const headcountOption = computed<EChartsOption>(() => ({
+  color: palette,
+  tooltip: { trigger: 'item' },
+  legend: { bottom: 0, icon: 'circle', itemWidth: 8, textStyle: { fontSize: 11 } },
+  series: [
+    {
+      type: 'pie',
+      radius: ['45%', '68%'],
+      center: ['50%', '44%'],
+      avoidLabelOverlap: true,
+      itemStyle: { borderColor: '#fff', borderWidth: 2 },
+      label: { show: false },
+      data: charts.value?.departmentHeadcount ?? []
+    }
+  ]
+}))
+
+const gradeOption = computed<EChartsOption>(() => ({
+  color: palette,
+  tooltip: { trigger: 'item' },
+  legend: { bottom: 0, icon: 'circle', itemWidth: 8, textStyle: { fontSize: 11 } },
+  series: [
+    {
+      type: 'pie',
+      radius: ['45%', '68%'],
+      center: ['50%', '44%'],
+      itemStyle: { borderColor: '#fff', borderWidth: 2 },
+      label: { show: false },
+      data: charts.value?.performanceGrades ?? []
+    }
+  ]
+}))
+
+const departmentSalaryOption = computed<EChartsOption>(() => ({
+  color: ['#0284c7'],
+  tooltip: { trigger: 'axis', valueFormatter: (value) => money(Number(value)) },
+  grid: { left: 12, right: 16, top: 16, bottom: 8, containLabel: true },
+  xAxis: {
+    type: 'category',
+    data: (charts.value?.departmentSalary ?? []).map((item) => item.name),
+    axisTick: { show: false },
+    axisLine: { lineStyle: { color: '#e2e8f0' } },
+    axisLabel: { fontSize: 11 }
+  },
+  yAxis: {
+    type: 'value',
+    splitLine: { lineStyle: { color: '#f1f5f9' } },
+    axisLabel: { fontSize: 11, formatter: (value: number) => `${Math.round(value / 1000)}k` }
+  },
+  series: [
+    {
+      type: 'bar',
+      barMaxWidth: 34,
+      itemStyle: { borderRadius: [6, 6, 0, 0] },
+      data: (charts.value?.departmentSalary ?? []).map((item) => item.value)
+    }
+  ]
+}))
+
+const trendOption = computed<EChartsOption>(() => ({
+  color: ['#0ea5e9'],
+  tooltip: { trigger: 'axis', valueFormatter: (value) => money(Number(value)) },
+  grid: { left: 12, right: 16, top: 16, bottom: 8, containLabel: true },
+  xAxis: {
+    type: 'category',
+    boundaryGap: false,
+    data: (charts.value?.salaryTrend ?? []).map((item) => item.name),
+    axisTick: { show: false },
+    axisLine: { lineStyle: { color: '#e2e8f0' } },
+    axisLabel: { fontSize: 11 }
+  },
+  yAxis: {
+    type: 'value',
+    splitLine: { lineStyle: { color: '#f1f5f9' } },
+    axisLabel: { fontSize: 11, formatter: (value: number) => `${Math.round(value / 1000)}k` }
+  },
+  series: [
+    {
+      type: 'line',
+      smooth: true,
+      symbolSize: 6,
+      areaStyle: { color: 'rgba(14,165,233,0.14)' },
+      data: (charts.value?.salaryTrend ?? []).map((item) => item.value)
+    }
+  ]
+}))
 </script>
 
 <template>
@@ -137,6 +231,31 @@ const cards = computed(() => {
         </el-table-column>
       </el-table>
     </section>
+
+    <section v-if="charts" class="chart-grid">
+      <ChartCard
+        title="部门人数分布"
+        subtitle="在职员工按部门统计"
+        :option="headcountOption"
+      />
+      <ChartCard
+        title="本月绩效等级"
+        subtitle="S/A/B/C/D 人数分布"
+        :option="gradeOption"
+      />
+      <template v-if="summary?.salaryVisible">
+        <ChartCard
+          title="部门实发工资"
+          subtitle="本月各部门实发合计"
+          :option="departmentSalaryOption"
+        />
+        <ChartCard
+          title="近 6 个月实发趋势"
+          subtitle="按月汇总实发工资"
+          :option="trendOption"
+        />
+      </template>
+    </section>
   </div>
 </template>
 
@@ -223,6 +342,18 @@ const cards = computed(() => {
   height: 100%;
   border-radius: 999px;
   background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+}
+
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .chart-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 760px) {

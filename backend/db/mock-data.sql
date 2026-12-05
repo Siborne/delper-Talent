@@ -54,11 +54,12 @@ INSERT INTO employee (id, emp_no, name, gender, birth_date, phone, email, depart
   (27, 'EMP0027', '方宁', 'FEMALE', '1997-01-16', '13800000027', 'fang@hrms.local', 6, 'PRODUCT_MANAGER', '2022-12-05', 'ACTIVE', 14500.00),
   (28, 'EMP0028', '石磊', 'MALE', '1995-03-08', '13800000028', 'shi@hrms.local', 6, 'PRODUCT_MANAGER', '2021-06-21', 'ACTIVE', 15500.00),
   (29, 'EMP0029', '卢娜', 'FEMALE', '1998-08-31', '13800000029', 'lu@hrms.local', 6, 'PRODUCT_MANAGER', '2023-09-11', 'ACTIVE', 13500.00),
-  (30, 'EMP0030', '贺军', 'MALE', '1994-11-11', '13800000030', 'hejun@hrms.local', 4, 'ADMIN_STAFF', '2021-12-13', 'RESIGNED', 8600.00);
+  (30, 'EMP0030', '贺军', 'MALE', '1994-11-11', '13800000030', 'hejun@hrms.local', 4, 'ADMIN_STAFF', '2021-12-13', 'RESIGNED', 8600.00),
+  (31, 'EMP0031', '方舟', 'FEMALE', '1993-06-02', '13800000031', 'fangzhou@hrms.local', 4, 'ADMIN_STAFF', '2020-04-20', 'ACTIVE', 12000.00);
 
 INSERT INTO sys_user (id, username, password_hash, display_name, role, employee_id) VALUES
-  (1, 'admin', '$2b$12$1LqaqMhJtydEpFbATBNo0.304Nn5rBhJFhe6jGb3GAkHmC8smEh4G', '系统管理员', 'ADMIN', NULL),
-  (2, 'hr', '$2b$12$V3F4rkrUuOLIHic0qhB.C.dwflPwhDVTGWNaeOUE.bOBe2fIF58ca', 'HR 林晓', 'HR', NULL),
+  (1, 'admin', '$2b$12$1LqaqMhJtydEpFbATBNo0.304Nn5rBhJFhe6jGb3GAkHmC8smEh4G', '系统管理员 方舟', 'ADMIN', 31),
+  (2, 'hr', '$2b$12$V3F4rkrUuOLIHic0qhB.C.dwflPwhDVTGWNaeOUE.bOBe2fIF58ca', 'HR 苏晴', 'HR', 12),
   (3, 'manager', '$2b$12$V3F4rkrUuOLIHic0qhB.C.dwflPwhDVTGWNaeOUE.bOBe2fIF58ca', '研发经理 陈默', 'MANAGER', 1),
   (4, 'employee', '$2b$12$V3F4rkrUuOLIHic0qhB.C.dwflPwhDVTGWNaeOUE.bOBe2fIF58ca', '测试 周岚', 'EMPLOYEE', 2),
   (5, 'manager_product', '$2b$12$V3F4rkrUuOLIHic0qhB.C.dwflPwhDVTGWNaeOUE.bOBe2fIF58ca', '产品经理 林晓', 'MANAGER', 6),

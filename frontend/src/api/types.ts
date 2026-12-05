@@ -55,12 +55,15 @@ export interface Raise {
   targetSalary: number
   reason: string
   status: string
+  submitterName?: string
+  submittedAt?: string
   managerName?: string
   managerComment?: string
   managerReviewedAt?: string
   hrName?: string
   hrComment?: string
   hrReviewedAt?: string
+  revokedAt?: string
   createdAt?: string
 }
 
@@ -132,6 +135,18 @@ export interface DashboardSummary {
   pendingPerformanceCount: number
   currentMonthNetSalary: number
   salaryVisible: boolean
+}
+
+export interface ChartSegment {
+  name: string
+  value: number
+}
+
+export interface DashboardCharts {
+  departmentHeadcount: ChartSegment[]
+  performanceGrades: ChartSegment[]
+  departmentSalary: ChartSegment[]
+  salaryTrend: ChartSegment[]
 }
 
 export interface SysUser {

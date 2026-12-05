@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { salaryApi } from '@/api'
+import { exportApi, salaryApi } from '@/api'
 import type { Salary, SalarySummary } from '@/api/types'
-import { currentMonth, money } from '@/utils/format'
+import { currentMonth, downloadBlob, money } from '@/utils/format'
 
 const month = ref(currentMonth())
 const records = ref<Salary[]>([])
@@ -62,6 +62,12 @@ async function saveAdjust() {
   }
 }
 
+async function exportExcel() {
+  const { data } = await exportApi.salaries(month.value)
+  downloadBlob(data as Blob, `工资明细-${month.value}.xlsx`)
+  ElMessage.success('已导出 Excel')
+}
+
 onMounted(load)
 </script>
 
@@ -96,6 +102,7 @@ onMounted(load)
     <section class="panel">
       <div class="toolbar">
         <el-date-picker v-model="month" type="month" value-format="YYYY-MM" @change="load" />
+        <el-button @click="exportExcel">导出 Excel</el-button>
       </div>
       <el-table v-loading="loading" :data="records" stripe>
         <el-table-column prop="empNo" label="工号" width="110" />
