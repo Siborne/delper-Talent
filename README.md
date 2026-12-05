@@ -170,6 +170,12 @@ npm run test:e2e
 |---|---|
 | ![绩效](docs/screenshots/performance.png) | ![薪资](docs/screenshots/salaries.png) |
 
+员工视角：
+
+| 工作台 | 我的工资 |
+|---|---|
+| ![员工工作台](docs/screenshots/dashboard-employee.png) | ![我的工资](docs/screenshots/my-salary.png) |
+
 移动端：
 
 | 登录 | 工作台 |
