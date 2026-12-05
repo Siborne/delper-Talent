@@ -34,6 +34,34 @@ export interface Department {
   description?: string
   employeeCount: number
   salaryTotal: number
+  allowManagerSalaryView: boolean
+}
+
+export interface Profile {
+  userId: number
+  username: string
+  displayName: string
+  role: Role
+  employee?: Employee
+}
+
+export interface Raise {
+  id: number
+  employeeId: number
+  empNo?: string
+  employeeName?: string
+  departmentName?: string
+  currentSalary: number
+  targetSalary: number
+  reason: string
+  status: string
+  managerName?: string
+  managerComment?: string
+  managerReviewedAt?: string
+  hrName?: string
+  hrComment?: string
+  hrReviewedAt?: string
+  createdAt?: string
 }
 
 export interface PageResult<T> {
@@ -79,6 +107,8 @@ export interface Salary {
   tax: number
   netSalary: number
   performanceMissing: boolean
+  adjustment: number
+  adjustmentReason?: string
 }
 
 export interface SalarySummary {
@@ -101,6 +131,7 @@ export interface DashboardSummary {
   departmentCount: number
   pendingPerformanceCount: number
   currentMonthNetSalary: number
+  salaryVisible: boolean
 }
 
 export interface SysUser {

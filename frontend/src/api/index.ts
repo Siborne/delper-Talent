@@ -8,6 +8,8 @@ import type {
   PageResult,
   Performance,
   PerformanceStats,
+  Profile,
+  Raise,
   Salary,
   SalarySummary,
   SysUser
@@ -64,7 +66,9 @@ export const salaryApi = {
   summary: (month: string) =>
     http.get<ApiResponse<SalarySummary>>('/salaries/summary', { params: { month } }),
   mine: (month: string) =>
-    http.get<ApiResponse<Salary>>('/salaries/me', { params: { month } })
+    http.get<ApiResponse<Salary>>('/salaries/me', { params: { month } }),
+  adjust: (id: number, data: { adjustment: number; reason?: string }) =>
+    http.put<ApiResponse<Salary>>(`/salaries/${id}/adjustment`, data)
 }
 
 export const dashboardApi = {
@@ -81,6 +85,14 @@ export const userApi = {
 }
 
 export const profileApi = {
-  get: () => http.get<ApiResponse<Employee>>('/profile'),
-  update: (data: Record<string, unknown>) => http.put<ApiResponse<Employee>>('/profile', data)
+  get: () => http.get<ApiResponse<Profile>>('/profile'),
+  update: (data: Record<string, unknown>) => http.put<ApiResponse<Profile>>('/profile', data)
+}
+
+export const raiseApi = {
+  list: () => http.get<ApiResponse<Raise[]>>('/raises'),
+  submit: (data: { targetSalary: number; reason: string }) =>
+    http.post<ApiResponse<Raise>>('/raises', data),
+  review: (id: number, data: { decision: 'APPROVE' | 'REJECT'; comment?: string }) =>
+    http.post<ApiResponse<Raise>>(`/raises/${id}/review`, data)
 }

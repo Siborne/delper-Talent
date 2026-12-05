@@ -18,6 +18,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -100,6 +101,60 @@ class ApiIntegrationTest {
         mockMvc.perform(get("/api/salaries/summary?month=2026-12")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void managerCannotReadSalarySummaryWithoutHrApproval() throws Exception {
+        String token = token("manager", "Talent123!");
+
+        mockMvc.perform(get("/api/salaries/summary?month=2026-12")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void raiseGoesFromManagerToHrThenUpdatesBaseSalary() throws Exception {
+        String employeeToken = token("employee", "Talent123!");
+        JsonNode submitted = postJson("/api/raises", employeeToken,
+                "{\"targetSalary\":15000,\"reason\":\"本季度独立交付两个模块\"}", 200);
+        long raiseId = submitted.path("data").path("id").asLong();
+        assertThat(submitted.path("data").path("status").asText()).isEqualTo("PENDING_MANAGER");
+
+        String managerToken = token("manager", "Talent123!");
+        JsonNode managerReviewed = postJson("/api/raises/" + raiseId + "/review", managerToken,
+                "{\"decision\":\"APPROVE\",\"comment\":\"表现稳定\"}", 200);
+        assertThat(managerReviewed.path("data").path("status").asText()).isEqualTo("PENDING_HR");
+
+        String hrToken = token("hr", "Talent123!");
+        JsonNode approved = postJson("/api/raises/" + raiseId + "/review", hrToken,
+                "{\"decision\":\"APPROVE\"}", 200);
+        assertThat(approved.path("data").path("status").asText()).isEqualTo("APPROVED");
+
+        JsonNode employee = getJson("/api/employees/3", employeeToken);
+        assertThat(employee.path("data").path("baseSalary").asDouble()).isEqualTo(15000.0);
+    }
+
+    @Test
+    void hrCanAdjustOneMonthSalary() throws Exception {
+        String hrToken = token("hr", "Talent123!");
+        postJson("/api/salaries", hrToken, "{\"month\":\"2026-12\"}", 200);
+        JsonNode records = getJson("/api/salaries?month=2026-12", hrToken);
+        long recordId = records.path("data").get(0).path("id").asLong();
+        double before = records.path("data").get(0).path("netSalary").asDouble();
+
+        String payload = "{\"adjustment\":-300,\"reason\":\"迟到扣款\"}";
+        String response = mockMvc.perform(put("/api/salaries/" + recordId + "/adjustment")
+                        .header("Authorization", "Bearer " + hrToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        JsonNode body = objectMapper.readTree(response);
+
+        assertThat(body.path("data").path("adjustment").asDouble()).isEqualTo(-300.0);
+        assertThat(body.path("data").path("netSalary").asDouble()).isEqualTo(before - 300);
     }
 
     @Test

@@ -62,6 +62,12 @@ const router = createRouter({
           name: 'my-salary',
           component: () => import('@/views/MySalaryView.vue'),
           meta: { title: '我的工资' }
+        },
+        {
+          path: 'raises',
+          name: 'raises',
+          component: () => import('@/views/RaiseView.vue'),
+          meta: { title: '调薪申请' }
         }
       ]
     },

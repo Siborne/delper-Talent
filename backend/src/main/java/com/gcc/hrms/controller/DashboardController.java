@@ -72,22 +72,26 @@ public class DashboardController {
                     .filter(record -> scopedEmployees.contains(record.getEmployeeId()))
                     .toList();
         }
-        BigDecimal totalNet = salaries.stream()
-                .map(SalaryRecord::getNetSalary)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        boolean salaryVisible = scope == null || managerSalaryVisible(scope);
+        BigDecimal totalNet = salaryVisible
+                ? salaries.stream()
+                        .map(SalaryRecord::getNetSalary)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add)
+                : BigDecimal.ZERO;
         long pending = Math.max(0, activeCount - salaries.size());
         return ApiResponse.ok(new DashboardSummary(
                 employeeCount,
                 activeCount,
                 departmentCount,
                 pending,
-                totalNet
+                totalNet,
+                salaryVisible
         ));
     }
 
     private DashboardSummary employeeSummary(LoginUser viewer, String month) {
         if (viewer.employeeId() == null) {
-            return new DashboardSummary(0, 0, 0, 0, BigDecimal.ZERO);
+            return new DashboardSummary(0, 0, 0, 0, BigDecimal.ZERO, true);
         }
         Employee employee = employeeMapper.selectById(viewer.employeeId());
         long active = employee != null && "ACTIVE".equals(employee.getStatus()) ? 1 : 0;
@@ -98,7 +102,7 @@ public class DashboardController {
                 .map(SalaryRecord::getNetSalary)
                 .findFirst()
                 .orElse(BigDecimal.ZERO);
-        return new DashboardSummary(1, active, 0, 0, myNet);
+        return new DashboardSummary(1, active, 0, 0, myNet, true);
     }
 
     private Long managerScope(LoginUser viewer) {
@@ -110,5 +114,10 @@ public class DashboardController {
                 .map(Department::getId)
                 .findFirst()
                 .orElse(-1L);
+    }
+
+    private boolean managerSalaryVisible(Long departmentId) {
+        Department department = departmentMapper.selectById(departmentId);
+        return department != null && Boolean.TRUE.equals(department.getAllowManagerSalaryView());
     }
 }

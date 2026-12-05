@@ -53,7 +53,8 @@ public class DepartmentService {
                     manager == null ? null : manager.getName(),
                     department.getDescription(),
                     members.size(),
-                    total
+                    total,
+                    Boolean.TRUE.equals(department.getAllowManagerSalaryView())
             );
         }).toList();
     }
@@ -63,6 +64,7 @@ public class DepartmentService {
         department.setName(request.name().trim());
         department.setManagerEmployeeId(request.managerEmployeeId());
         department.setDescription(request.description());
+        department.setAllowManagerSalaryView(Boolean.TRUE.equals(request.allowManagerSalaryView()));
         departmentMapper.insert(department);
         return list().stream()
                 .filter(view -> view.id().equals(department.getId()))
@@ -75,6 +77,7 @@ public class DepartmentService {
         department.setName(request.name().trim());
         department.setManagerEmployeeId(request.managerEmployeeId());
         department.setDescription(request.description());
+        department.setAllowManagerSalaryView(Boolean.TRUE.equals(request.allowManagerSalaryView()));
         departmentMapper.updateById(department);
         return list().stream()
                 .filter(view -> view.id().equals(id))

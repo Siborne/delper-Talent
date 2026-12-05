@@ -12,7 +12,7 @@ describe('role menus', () => {
 
   it('employee only sees self-service pages', () => {
     const paths = menusForRole('EMPLOYEE').map((menu) => menu.path)
-    expect(paths).toEqual(['/dashboard', '/profile', '/my-salary'])
+    expect(paths).toEqual(['/dashboard', '/profile', '/my-salary', '/raises'])
   })
 
   it('manager sees department performance but not salary management', () => {

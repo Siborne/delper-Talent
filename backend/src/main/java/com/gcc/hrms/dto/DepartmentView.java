@@ -9,6 +9,7 @@ public record DepartmentView(
         String managerName,
         String description,
         long employeeCount,
-        BigDecimal salaryTotal
+        BigDecimal salaryTotal,
+        boolean allowManagerSalaryView
 ) {
 }

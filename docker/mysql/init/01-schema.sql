@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS department (
   name VARCHAR(64) NOT NULL UNIQUE,
   manager_employee_id BIGINT NULL,
   description VARCHAR(512) NULL,
+  allow_manager_salary_view BOOLEAN NOT NULL DEFAULT FALSE,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -78,7 +79,28 @@ CREATE TABLE IF NOT EXISTS salary_record (
   tax DECIMAL(12,2) NOT NULL,
   net_salary DECIMAL(12,2) NOT NULL,
   performance_missing BOOLEAN NOT NULL DEFAULT FALSE,
+  adjustment DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+  adjustment_reason VARCHAR(256) NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE KEY uk_salary_employee_month (employee_id, month),
   INDEX idx_salary_month (month)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS salary_adjustment_request (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  employee_id BIGINT NOT NULL,
+  current_salary DECIMAL(12,2) NOT NULL,
+  target_salary DECIMAL(12,2) NOT NULL,
+  reason VARCHAR(512) NOT NULL,
+  status VARCHAR(24) NOT NULL DEFAULT 'PENDING_MANAGER',
+  manager_user_id BIGINT NULL,
+  manager_comment VARCHAR(256) NULL,
+  manager_reviewed_at DATETIME NULL,
+  hr_user_id BIGINT NULL,
+  hr_comment VARCHAR(256) NULL,
+  hr_reviewed_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_raise_employee (employee_id),
+  INDEX idx_raise_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

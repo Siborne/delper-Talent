@@ -16,6 +16,7 @@ public class Department {
     private String name;
     private Long managerEmployeeId;
     private String description;
+    private Boolean allowManagerSalaryView;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

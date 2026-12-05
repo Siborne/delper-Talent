@@ -2,6 +2,7 @@ package com.gcc.hrms.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.gcc.hrms.common.BusinessException;
+import com.gcc.hrms.dto.SalaryAdjustmentRequest;
 import com.gcc.hrms.dto.SalarySummary;
 import com.gcc.hrms.dto.SalaryView;
 import com.gcc.hrms.entity.Department;
@@ -17,8 +18,10 @@ import com.gcc.hrms.security.LoginUser;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -69,9 +72,36 @@ public class SalaryRecordService {
             record.setTax(calculation.tax());
             record.setNetSalary(calculation.netSalary());
             record.setPerformanceMissing(calculation.performanceMissing());
+            record.setAdjustment(BigDecimal.ZERO);
             salaryRecordMapper.insert(record);
         }
         return employees.size();
+    }
+
+    @Transactional
+    public SalaryView adjust(Long id, SalaryAdjustmentRequest request, LoginUser user) {
+        SalaryRecord record = salaryRecordMapper.selectById(id);
+        if (record == null) {
+            throw new BusinessException(HttpStatus.NOT_FOUND, "工资记录不存在");
+        }
+        BigDecimal adjustment = request.adjustment().setScale(2, RoundingMode.HALF_UP);
+        BigDecimal net = record.getGrossSalary()
+                .subtract(record.getSocialInsurance())
+                .subtract(record.getTax())
+                .add(adjustment);
+        if (net.compareTo(BigDecimal.ZERO) < 0) {
+            throw new BusinessException("调整后实发工资不能为负数");
+        }
+        record.setAdjustment(adjustment);
+        record.setAdjustmentReason(StringUtils.hasText(request.reason()) ? request.reason().trim() : null);
+        record.setNetSalary(net.setScale(2, RoundingMode.HALF_UP));
+        salaryRecordMapper.updateById(record);
+
+        Map<Long, Employee> employees = employeeMapper.selectList(null).stream()
+                .collect(Collectors.toMap(Employee::getId, Function.identity()));
+        Map<Long, Department> departments = departmentMapper.selectList(null).stream()
+                .collect(Collectors.toMap(Department::getId, Function.identity()));
+        return toView(record, employees.get(record.getEmployeeId()), departments);
     }
 
     public List<SalaryView> list(String month, Long employeeId, LoginUser user) {
@@ -101,6 +131,9 @@ public class SalaryRecordService {
     }
 
     public SalarySummary summary(String month, LoginUser user) {
+        if ("MANAGER".equals(user.role()) && !managerSalaryVisible(user)) {
+            throw new BusinessException(HttpStatus.FORBIDDEN, "HR 尚未开放本部门薪资查看权限");
+        }
         List<SalaryRecord> records = salaryRecordMapper.selectList(
                 new LambdaQueryWrapper<SalaryRecord>().eq(SalaryRecord::getMonth, month));
         Map<Long, Employee> employees = employeeMapper.selectList(null).stream()
@@ -150,6 +183,9 @@ public class SalaryRecordService {
         return switch (user.role()) {
             case "ADMIN", "HR" -> true;
             case "MANAGER" -> {
+                if (!managerSalaryVisible(user)) {
+                    yield false;
+                }
                 Employee employee = employees.get(record.getEmployeeId());
                 Department department = employee == null ? null : departments.get(employee.getDepartmentId());
                 yield department != null && department.getManagerEmployeeId() != null
@@ -159,6 +195,15 @@ public class SalaryRecordService {
             case "EMPLOYEE" -> user.employeeId() != null && user.employeeId().equals(record.getEmployeeId());
             default -> false;
         };
+    }
+
+    private boolean managerSalaryVisible(LoginUser user) {
+        if (user.employeeId() == null) {
+            return false;
+        }
+        return departmentMapper.selectList(null).stream()
+                .anyMatch(department -> user.employeeId().equals(department.getManagerEmployeeId())
+                        && Boolean.TRUE.equals(department.getAllowManagerSalaryView()));
     }
 
     private SalaryView toView(SalaryRecord record, Employee employee, Map<Long, Department> departments) {
@@ -179,7 +224,9 @@ public class SalaryRecordService {
                 record.getTaxableIncome(),
                 record.getTax(),
                 record.getNetSalary(),
-                Boolean.TRUE.equals(record.getPerformanceMissing())
+                Boolean.TRUE.equals(record.getPerformanceMissing()),
+                record.getAdjustment() == null ? BigDecimal.ZERO : record.getAdjustment(),
+                record.getAdjustmentReason()
         );
     }
 }

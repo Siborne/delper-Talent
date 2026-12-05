@@ -15,7 +15,7 @@ const month = currentMonth()
 onMounted(async () => {
   const { data } = await dashboardApi.summary()
   summary.value = data.data
-  if (auth.role === 'EMPLOYEE' || auth.role === 'MANAGER') {
+  if (auth.role === 'EMPLOYEE') {
     const result = await salaryApi.list({ month })
     salaries.value = result.data.data
   }
@@ -41,8 +41,8 @@ const cards = computed(() => {
         <div class="hero-kicker">HR OPERATIONS · {{ month }}</div>
         <h2>{{ auth.user?.displayName }}，今天从这里开始。</h2>
         <p>
-          当前身份是 {{ roleLabel(auth.role ?? '') }}。员工、绩效、薪资共用同一套数据，
-          每次修改都会写回 MySQL。
+          当前身份是 {{ roleLabel(auth.role ?? '') }}。
+          {{ auth.canManage ? '员工、绩效和薪资都在这里统一管理。' : '这里汇总了和你相关的员工与薪资信息。' }}
         </p>
       </div>
       <div class="hero-actions">
@@ -67,7 +67,7 @@ const cards = computed(() => {
           <small v-if="card.key !== 'currentMonthNetSalary'">{{ card.suffix }}</small>
         </div>
       </article>
-      <article v-if="auth.role !== 'EMPLOYEE'" class="stat-card accent">
+      <article v-if="auth.role !== 'EMPLOYEE' && summary?.salaryVisible" class="stat-card accent">
         <div class="stat-label">本月实发合计</div>
         <div class="stat-value">{{ money(summary?.currentMonthNetSalary) }}</div>
       </article>
@@ -76,19 +76,29 @@ const cards = computed(() => {
     <section v-if="auth.role !== 'EMPLOYEE'" class="panel">
       <div class="panel-head">
         <div>
-          <h3>本月工资进度</h3>
-          <p class="muted">工资生成后，员工端可以查看自己的工资条。</p>
+          <h3>{{ summary?.salaryVisible ? '本月工资进度' : '薪资查看权限' }}</h3>
+          <p v-if="summary?.salaryVisible" class="muted">工资生成后，员工端可以查看自己的工资条。</p>
         </div>
         <el-button v-if="auth.canManage" text type="primary" @click="router.push('/salaries')">
           前往薪资管理
         </el-button>
       </div>
-      <el-empty v-if="!summary || summary.currentMonthNetSalary === 0" description="本月工资还未生成">
+      <el-alert
+        v-if="!summary?.salaryVisible"
+        type="info"
+        :closable="false"
+        title="本部门薪资查看未开放"
+        description="薪资数据由 HR 管理，如需查看本部门工资汇总，请联系 HR 开放权限。"
+      />
+      <el-empty
+        v-else-if="!summary || summary.currentMonthNetSalary === 0"
+        description="本月工资还未生成"
+      >
         <el-button v-if="auth.canManage" type="primary" @click="router.push('/salaries')">
           去生成
         </el-button>
       </el-empty>
-      <div v-else class="progress">
+      <div v-else-if="summary?.salaryVisible" class="progress">
         <div class="progress-bar">
           <span
             :style="{
@@ -109,7 +119,7 @@ const cards = computed(() => {
 
     <section v-if="salaries.length" class="panel">
       <div class="panel-head">
-        <h3>{{ auth.role === 'MANAGER' ? '本部门本月工资' : '我的工资条' }}</h3>
+        <h3>我的工资条</h3>
       </div>
       <el-table :data="salaries" size="small">
         <el-table-column prop="month" label="月份" width="100" />

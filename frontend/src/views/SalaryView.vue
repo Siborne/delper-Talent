@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { salaryApi } from '@/api'
 import type { Salary, SalarySummary } from '@/api/types'
@@ -9,6 +9,10 @@ const month = ref(currentMonth())
 const records = ref<Salary[]>([])
 const summary = ref<SalarySummary | null>(null)
 const loading = ref(false)
+const adjustVisible = ref(false)
+const adjustTarget = ref<Salary | null>(null)
+const adjustForm = reactive({ adjustment: 0, reason: '' })
+const adjustLoading = ref(false)
 
 async function load() {
   loading.value = true
@@ -31,6 +35,31 @@ async function generate() {
   const { data } = await salaryApi.generate(month.value)
   ElMessage.success(`已生成 ${data.data.generated} 人的工资`)
   await load()
+}
+
+function openAdjust(row: Salary) {
+  adjustTarget.value = row
+  adjustForm.adjustment = row.adjustment ?? 0
+  adjustForm.reason = row.adjustmentReason ?? ''
+  adjustVisible.value = true
+}
+
+async function saveAdjust() {
+  if (!adjustTarget.value) {
+    return
+  }
+  adjustLoading.value = true
+  try {
+    await salaryApi.adjust(adjustTarget.value.id, {
+      adjustment: adjustForm.adjustment,
+      reason: adjustForm.reason
+    })
+    ElMessage.success('工资已调整')
+    adjustVisible.value = false
+    await load()
+  } finally {
+    adjustLoading.value = false
+  }
 }
 
 onMounted(load)
@@ -88,10 +117,24 @@ onMounted(load)
         <el-table-column prop="netSalary" label="实发" width="130">
           <template #default="{ row }"><strong>{{ money(row.netSalary) }}</strong></template>
         </el-table-column>
-        <el-table-column label="备注" min-width="140" fixed="right">
+        <el-table-column label="调整" width="130">
+          <template #default="{ row }">
+            <span v-if="row.adjustment" :class="row.adjustment > 0 ? 'raise' : 'cut'">
+              {{ row.adjustment > 0 ? '+' : '' }}{{ money(row.adjustment) }}
+            </span>
+            <span v-else class="muted">—</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="备注" min-width="140">
           <template #default="{ row }">
             <el-tag v-if="row.performanceMissing" size="small" type="warning">未录绩效</el-tag>
+            <span v-else-if="row.adjustmentReason" class="muted">{{ row.adjustmentReason }}</span>
             <span v-else class="muted">正常</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="90" fixed="right">
+          <template #default="{ row }">
+            <el-button text type="primary" @click="openAdjust(row)">调整</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -107,5 +150,52 @@ onMounted(load)
         </el-table-column>
       </el-table>
     </section>
+
+    <el-dialog v-model="adjustVisible" title="调整当月工资" width="460px">
+      <div v-if="adjustTarget" class="adjust-summary">
+        <div>{{ adjustTarget.employeeName }} · {{ adjustTarget.month }}</div>
+        <div class="muted">当前实发 {{ money(adjustTarget.netSalary) }}</div>
+      </div>
+      <el-form label-width="90px">
+        <el-form-item label="调整金额">
+          <el-input-number v-model="adjustForm.adjustment" :step="100" :precision="2" />
+          <span class="hint">正数表示补贴，负数表示扣款</span>
+        </el-form-item>
+        <el-form-item label="调整原因">
+          <el-input
+            v-model="adjustForm.reason"
+            type="textarea"
+            :rows="3"
+            maxlength="256"
+            show-word-limit
+            placeholder="例如：本月迟到 2 次，扣款 200 元"
+          />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="adjustVisible = false">取消</el-button>
+        <el-button type="primary" :loading="adjustLoading" @click="saveAdjust">保存调整</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
+
+<style scoped>
+.raise {
+  color: #16a34a;
+}
+
+.cut {
+  color: #dc2626;
+}
+
+.adjust-summary {
+  margin-bottom: 16px;
+}
+
+.hint {
+  margin-left: 10px;
+  font-size: 12px;
+  color: var(--talent-muted);
+}
+</style>

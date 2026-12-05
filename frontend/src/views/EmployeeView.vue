@@ -253,8 +253,9 @@ onMounted(async () => {
       :title="editingId ? '编辑员工' : '新增员工'"
       width="620px"
       destroy-on-close
+      class="employee-dialog"
     >
-      <el-form label-width="86px">
+      <el-form label-width="86px" class="employee-form">
         <div class="form-grid">
           <el-form-item label="姓名" required>
             <el-input v-model="form.name" placeholder="员工姓名" />
@@ -323,6 +324,17 @@ onMounted(async () => {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0 18px;
+}
+
+.employee-form :deep(.el-form-item) {
+  min-width: 0;
+}
+
+.employee-form :deep(.el-input),
+.employee-form :deep(.el-select),
+.employee-form :deep(.el-date-editor),
+.employee-form :deep(.el-input-number) {
+  width: 100%;
 }
 
 .avatar-preview {

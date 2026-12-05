@@ -25,5 +25,7 @@ public class SalaryRecord {
     private BigDecimal tax;
     private BigDecimal netSalary;
     private Boolean performanceMissing;
+    private BigDecimal adjustment;
+    private String adjustmentReason;
     private LocalDateTime createdAt;
 }

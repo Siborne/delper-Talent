@@ -11,7 +11,12 @@ const employees = ref<Employee[]>([])
 const loading = ref(false)
 const dialogVisible = ref(false)
 const editingId = ref<number | null>(null)
-const form = reactive({ name: '', managerEmployeeId: undefined as number | undefined, description: '' })
+const form = reactive({
+  name: '',
+  managerEmployeeId: undefined as number | undefined,
+  description: '',
+  allowManagerSalaryView: false
+})
 
 async function load() {
   loading.value = true
@@ -29,7 +34,12 @@ async function load() {
 
 function openCreate() {
   editingId.value = null
-  Object.assign(form, { name: '', managerEmployeeId: undefined, description: '' })
+  Object.assign(form, {
+    name: '',
+    managerEmployeeId: undefined,
+    description: '',
+    allowManagerSalaryView: false
+  })
   dialogVisible.value = true
 }
 
@@ -38,7 +48,8 @@ function openEdit(row: Department) {
   Object.assign(form, {
     name: row.name,
     managerEmployeeId: row.managerEmployeeId,
-    description: row.description ?? ''
+    description: row.description ?? '',
+    allowManagerSalaryView: row.allowManagerSalaryView
   })
   dialogVisible.value = true
 }
@@ -89,6 +100,13 @@ onMounted(load)
           <template #default="{ row }">{{ money(row.salaryTotal) }}</template>
         </el-table-column>
         <el-table-column prop="description" label="说明" min-width="220" show-overflow-tooltip />
+        <el-table-column label="经理看薪资" width="110">
+          <template #default="{ row }">
+            <el-tag :type="row.allowManagerSalaryView ? 'success' : 'info'" size="small">
+              {{ row.allowManagerSalaryView ? '已开放' : '未开放' }}
+            </el-tag>
+          </template>
+        </el-table-column>
         <el-table-column label="操作" width="170">
           <template #default="{ row }">
             <div class="table-actions">
@@ -117,6 +135,12 @@ onMounted(load)
         </el-form-item>
         <el-form-item label="说明">
           <el-input v-model="form.description" type="textarea" :rows="3" />
+        </el-form-item>
+        <el-form-item label="薪资查看">
+          <el-switch
+            v-model="form.allowManagerSalaryView"
+            active-text="允许部门经理查看本部门薪资"
+          />
         </el-form-item>
       </el-form>
       <template #footer>

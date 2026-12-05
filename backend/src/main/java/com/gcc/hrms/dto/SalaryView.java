@@ -18,6 +18,8 @@ public record SalaryView(
         BigDecimal taxableIncome,
         BigDecimal tax,
         BigDecimal netSalary,
-        boolean performanceMissing
+        boolean performanceMissing,
+        BigDecimal adjustment,
+        String adjustmentReason
 ) {
 }

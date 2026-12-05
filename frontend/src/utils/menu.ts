@@ -14,7 +14,8 @@ export const menuItems: MenuItem[] = [
   { path: '/salaries', label: '薪资管理', roles: ['ADMIN', 'HR'] },
   { path: '/users', label: '账号管理', roles: ['ADMIN'] },
   { path: '/profile', label: '个人中心' },
-  { path: '/my-salary', label: '我的工资', roles: ['EMPLOYEE', 'MANAGER'] }
+  { path: '/my-salary', label: '我的工资', roles: ['EMPLOYEE', 'MANAGER'] },
+  { path: '/raises', label: '调薪申请', roles: ['ADMIN', 'HR', 'MANAGER', 'EMPLOYEE'] }
 ]
 
 export function menusForRole(role: Role | null): MenuItem[] {

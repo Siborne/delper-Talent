@@ -7,6 +7,7 @@ public record DashboardSummary(
         long activeEmployeeCount,
         long departmentCount,
         long pendingPerformanceCount,
-        BigDecimal currentMonthNetSalary
+        BigDecimal currentMonthNetSalary,
+        boolean salaryVisible
 ) {
 }

@@ -9,6 +9,7 @@ import {
   Money,
   Key,
   Avatar,
+  Top,
   SwitchButton
 } from '@element-plus/icons-vue'
 import { useAuthStore } from '@/stores/auth'
@@ -27,7 +28,8 @@ const icons: Record<string, unknown> = {
   '/salaries': Money,
   '/users': Key,
   '/profile': Avatar,
-  '/my-salary': Money
+  '/my-salary': Money,
+  '/raises': Top
 }
 
 const menus = computed(() =>

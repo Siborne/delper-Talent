@@ -16,13 +16,13 @@ ALTER TABLE sys_user AUTO_INCREMENT = 1;
 ALTER TABLE performance AUTO_INCREMENT = 1;
 ALTER TABLE salary_record AUTO_INCREMENT = 1;
 
-INSERT INTO department (id, name, manager_employee_id, description) VALUES
-  (1, '研发部', 1, '负责核心产品研发与交付'),
-  (2, '产品部', 6, '负责产品规划、需求与版本节奏'),
-  (3, '测试部', 10, '负责质量保障、自动化与回归'),
-  (4, '行政部', 12, '负责办公环境、行政支持与员工服务'),
-  (5, '财务部', 15, '负责预算、报销与薪酬发放'),
-  (6, '市场部', 27, '负责品牌、活动与渠道合作');
+INSERT INTO department (id, name, manager_employee_id, description, allow_manager_salary_view) VALUES
+  (1, '研发部', 1, '负责核心产品研发与交付', TRUE),
+  (2, '产品部', 6, '负责产品规划、需求与版本节奏', FALSE),
+  (3, '测试部', 10, '负责质量保障、自动化与回归', FALSE),
+  (4, '行政部', 12, '负责办公环境、行政支持与员工服务', FALSE),
+  (5, '财务部', 15, '负责预算、报销与薪酬发放', FALSE),
+  (6, '市场部', 27, '负责品牌、活动与渠道合作', FALSE);
 
 INSERT INTO employee (id, emp_no, name, gender, birth_date, phone, email, department_id, position_type, hire_date, status, base_salary) VALUES
   (1, 'EMP0001', '陈默', 'MALE', '1994-03-12', '13800000001', 'chen@hrms.local', 1, 'DEVELOPER', '2021-07-01', 'ACTIVE', 18000.00),
