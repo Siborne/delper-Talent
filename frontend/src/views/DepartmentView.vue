@@ -89,10 +89,12 @@ onMounted(load)
           <template #default="{ row }">{{ money(row.salaryTotal) }}</template>
         </el-table-column>
         <el-table-column prop="description" label="说明" min-width="220" show-overflow-tooltip />
-        <el-table-column label="操作" width="150">
+        <el-table-column label="操作" width="170">
           <template #default="{ row }">
-            <el-button text type="primary" @click="openEdit(row)">编辑</el-button>
-            <el-button text type="danger" @click="remove(row)">删除</el-button>
+            <div class="table-actions">
+              <el-button text type="primary" @click="openEdit(row)">编辑</el-button>
+              <el-button text type="danger" @click="remove(row)">删除</el-button>
+            </div>
           </template>
         </el-table-column>
       </el-table>
