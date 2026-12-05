@@ -73,7 +73,6 @@ onMounted(load)
   <div class="page">
     <div class="page-head">
       <div>
-        <h2 class="page-title">部门管理</h2>
         <p class="page-subtitle">部门人数和基本工资合计来自员工表，删除前会检查是否还有成员。</p>
       </div>
       <el-button type="primary" :icon="Plus" @click="openCreate">新增部门</el-button>

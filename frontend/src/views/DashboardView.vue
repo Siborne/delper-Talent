@@ -23,10 +23,7 @@ onMounted(async () => {
 
 const cards = computed(() => {
   if (auth.role === 'EMPLOYEE') {
-    return [
-      { key: 'activeEmployeeCount', label: '在职状态', suffix: '人' },
-      { key: 'currentMonthNetSalary', label: '本月实发', suffix: '元' }
-    ]
+    return [{ key: 'currentMonthNetSalary', label: '我的本月实发', suffix: '元' }]
   }
   return [
     { key: 'employeeCount', label: '员工总数', suffix: '人' },
@@ -76,7 +73,7 @@ const cards = computed(() => {
       </article>
     </section>
 
-    <section class="panel">
+    <section v-if="auth.role !== 'EMPLOYEE'" class="panel">
       <div class="panel-head">
         <div>
           <h3>本月工资进度</h3>
@@ -112,7 +109,7 @@ const cards = computed(() => {
 
     <section v-if="salaries.length" class="panel">
       <div class="panel-head">
-        <h3>我的本月工资</h3>
+        <h3>{{ auth.role === 'MANAGER' ? '本部门本月工资' : '我的工资条' }}</h3>
       </div>
       <el-table :data="salaries" size="small">
         <el-table-column prop="month" label="月份" width="100" />
@@ -143,14 +140,14 @@ const cards = computed(() => {
   border-radius: 18px;
   color: #fff;
   background:
-    radial-gradient(circle at 85% 20%, rgba(217, 119, 6, 0.4), transparent 36%),
-    linear-gradient(120deg, #0f1c24, #1f4a43);
+    radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.45), transparent 36%),
+    linear-gradient(120deg, #0c4a6e, #0284c7);
 }
 
 .hero-kicker {
   font-size: 11px;
   letter-spacing: 0.18em;
-  color: #9fb3ad;
+  color: #bae6fd;
 }
 
 .hero h2 {
@@ -162,7 +159,7 @@ const cards = computed(() => {
 .hero p {
   margin: 0;
   max-width: 560px;
-  color: #c3d0cc;
+  color: #e0f2fe;
   line-height: 1.7;
   font-size: 14px;
 }
@@ -174,8 +171,8 @@ const cards = computed(() => {
 }
 
 .hero-actions :deep(.el-button--primary) {
-  background: #d97706;
-  border-color: #d97706;
+  background: #0ea5e9;
+  border-color: #0ea5e9;
 }
 
 .stat-value small {
@@ -186,7 +183,7 @@ const cards = computed(() => {
 
 .accent {
   background: var(--talent-primary-soft);
-  border-color: #cfe3dc;
+  border-color: #bae6fd;
 }
 
 .panel-head {
@@ -207,7 +204,7 @@ const cards = computed(() => {
 .progress-bar {
   height: 10px;
   border-radius: 999px;
-  background: #eef1f4;
+  background: #e2e8f0;
   overflow: hidden;
 }
 
@@ -215,7 +212,7 @@ const cards = computed(() => {
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #1f6f5c, #d97706);
+  background: linear-gradient(90deg, #0ea5e9, #38bdf8);
 }
 
 @media (max-width: 760px) {

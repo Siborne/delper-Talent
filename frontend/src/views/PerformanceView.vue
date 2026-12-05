@@ -74,7 +74,6 @@ onMounted(async () => {
   <div class="page">
     <div class="page-head">
       <div>
-        <h2 class="page-title">绩效管理</h2>
         <p class="page-subtitle">分数自动映射 S/A/B/C/D，绩效系数直接进入工资核算。</p>
       </div>
       <el-button type="primary" :icon="Plus" @click="openCreate">录入绩效</el-button>

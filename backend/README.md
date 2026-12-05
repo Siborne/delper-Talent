@@ -83,6 +83,16 @@ src/main/java/com/gcc/hrms/
 | POST | `/api/files/upload` | 登录 |
 | GET/PUT | `/api/profile` | 绑定员工的账号 |
 
+## Mock 数据
+
+`db/mock-data.sql` 提供完整演示数据集：6 个部门、30 名员工（含 1 名离职）、6 个账号和近 3 个月绩效。执行导入器会先清空业务表，再按岗位规则生成近 3 个月工资：
+
+```powershell
+.\mvnw.cmd -q compile exec:java
+```
+
+导入器以随机端口启动 Spring 上下文，不会占用 8080，可以和本地后端同时运行。默认读取 `db/mock-data.sql`，可用 `MOCK_SQL` 指定其他路径。
+
 ## 测试
 
 ```powershell

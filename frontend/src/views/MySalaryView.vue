@@ -30,7 +30,6 @@ onMounted(load)
   <div class="page">
     <div class="page-head">
       <div>
-        <h2 class="page-title">我的工资</h2>
         <p class="page-subtitle">工资条只显示当前账号绑定的员工。</p>
       </div>
       <el-date-picker v-model="month" type="month" value-format="YYYY-MM" @change="load" />

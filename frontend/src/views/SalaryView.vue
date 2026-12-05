@@ -40,7 +40,6 @@ onMounted(load)
   <div class="page">
     <div class="page-head">
       <div>
-        <h2 class="page-title">薪资管理</h2>
         <p class="page-subtitle">同一个月可以重算，旧记录会在同一事务里替换。</p>
       </div>
       <el-button type="primary" @click="generate">生成 / 重算工资</el-button>

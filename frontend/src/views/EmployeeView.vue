@@ -171,7 +171,6 @@ onMounted(async () => {
   <div class="page">
     <div class="page-head">
       <div>
-        <h2 class="page-title">员工花名册</h2>
         <p class="page-subtitle">入职、调岗、离职都从这张表开始，工号由系统生成。</p>
       </div>
       <div class="toolbar">

@@ -108,15 +108,15 @@ async function submit() {
   min-height: 100vh;
   display: grid;
   grid-template-columns: 1.15fr 1fr;
-  background: #f6f7f9;
+  background: var(--talent-bg);
 }
 
 .intro {
   padding: 56px 64px;
   background:
-    radial-gradient(circle at 18% 20%, rgba(47, 143, 118, 0.22), transparent 34%),
-    radial-gradient(circle at 80% 80%, rgba(217, 119, 6, 0.16), transparent 30%),
-    #0f1c24;
+    radial-gradient(circle at 18% 20%, rgba(56, 189, 248, 0.28), transparent 34%),
+    radial-gradient(circle at 80% 80%, rgba(34, 211, 238, 0.18), transparent 30%),
+    linear-gradient(150deg, #0c4a6e, #075985 60%, #0b2a4a);
   color: #e4e7ec;
   display: flex;
   flex-direction: column;
@@ -137,7 +137,7 @@ async function submit() {
   border-radius: 10px;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, #2f8f76, #d97706);
+  background: linear-gradient(135deg, #0ea5e9, #22d3ee);
   color: #fff;
 }
 
@@ -151,7 +151,7 @@ async function submit() {
 .intro p {
   max-width: 520px;
   margin: 22px 0 0;
-  color: #b6c0cc;
+  color: #bae6fd;
   line-height: 1.8;
 }
 
@@ -172,14 +172,14 @@ async function submit() {
 }
 
 .points span {
-  color: #98a2b3;
+  color: #7dd3fc;
   font-size: 13px;
 }
 
 .stack {
   margin-top: 44px;
   font-size: 12px;
-  color: #7e8a99;
+  color: #7dd3fc;
   letter-spacing: 0.04em;
 }
 

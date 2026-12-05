@@ -81,7 +81,6 @@ onMounted(load)
   <div class="page">
     <div class="page-head">
       <div>
-        <h2 class="page-title">账号管理</h2>
         <p class="page-subtitle">账号和员工一对一绑定，角色决定菜单和接口权限。</p>
       </div>
       <el-button type="primary" :icon="Plus" @click="openCreate">新增账号</el-button>

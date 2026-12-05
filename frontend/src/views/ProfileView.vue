@@ -32,7 +32,6 @@ async function save() {
   <div class="page">
     <div class="page-head">
       <div>
-        <h2 class="page-title">个人中心</h2>
         <p class="page-subtitle">员工只能修改自己的联系电话和邮箱，其他字段由 HR 维护。</p>
       </div>
     </div>

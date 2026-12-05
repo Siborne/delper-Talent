@@ -3,9 +3,9 @@
   --muted: #5f6b69;
   --line: #e2e6e4;
   --paper: #f7f8f7;
-  --green: #1f6f5c;
-  --green-soft: #e6f2ee;
-  --amber: #c2710c;
+  --green: #0284c7;
+  --green-soft: #e0f2fe;
+  --amber: #0e7490;
   font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
 }
 
@@ -57,7 +57,7 @@ a {
   display: grid;
   place-items: center;
   color: #fff;
-  background: linear-gradient(135deg, #2f8f76, #c2710c);
+  background: linear-gradient(135deg, #0ea5e9, #22d3ee);
 }
 
 .links {

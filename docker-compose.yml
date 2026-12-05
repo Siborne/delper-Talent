@@ -41,54 +41,29 @@ services:
       timeout: 3s
       retries: 20
 
-  seaweedfs-master:
+  seaweedfs:
     image: chrislusf/seaweedfs:3.80
-    container_name: talent-seaweedfs-master
+    container_name: talent-seaweedfs
     restart: unless-stopped
-    command: ["master", "-ip=seaweedfs-master", "-ip.bind=0.0.0.0", "-port=9333", "-mdir=/data"]
+    command:
+      - server
+      - -dir=/data
+      - -ip.bind=0.0.0.0
+      - -master.port=9333
+      - -volume.port=8080
+      - -filer
+      - -s3
+      - -s3.port=8333
+      - -s3.config=/etc/seaweedfs/s3.json
     ports:
       - "${SEAWEEDFS_MASTER_PORT:-9334}:9333"
-    volumes:
-      - seaweedfs-master-data:/data
-
-  seaweedfs-volume:
-    image: chrislusf/seaweedfs:3.80
-    container_name: talent-seaweedfs-volume
-    restart: unless-stopped
-    depends_on:
-      - seaweedfs-master
-    command: ["volume", "-ip=seaweedfs-volume", "-ip.bind=0.0.0.0", "-port=8080", "-mserver=seaweedfs-master:9333", "-dir=/data"]
-    ports:
       - "${SEAWEEDFS_VOLUME_PORT:-8888}:8080"
-    volumes:
-      - seaweedfs-volume-data:/data
-
-  seaweedfs-filer:
-    image: chrislusf/seaweedfs:3.80
-    container_name: talent-seaweedfs-filer
-    restart: unless-stopped
-    depends_on:
-      - seaweedfs-master
-      - seaweedfs-volume
-    command: ["filer", "-ip=seaweedfs-filer", "-ip.bind=0.0.0.0", "-port=8888", "-master=seaweedfs-master:9333"]
-    volumes:
-      - seaweedfs-filer-data:/data
-
-  seaweedfs-s3:
-    image: chrislusf/seaweedfs:3.80
-    container_name: talent-seaweedfs-s3
-    restart: unless-stopped
-    depends_on:
-      - seaweedfs-filer
-    command: ["s3", "-filer=seaweedfs-filer:8888", "-ip.bind=0.0.0.0", "-port=8333", "-config=/etc/seaweedfs/s3.json"]
-    ports:
       - "${SEAWEEDFS_S3_PORT:-8333}:8333"
     volumes:
+      - seaweedfs-data:/data
       - ./docker/seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
 
 volumes:
   mysql-data:
   redis-data:
-  seaweedfs-master-data:
-  seaweedfs-volume-data:
-  seaweedfs-filer-data:
+  seaweedfs-data:

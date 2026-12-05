@@ -98,8 +98,8 @@ async function handleLogout() {
 .sidebar {
   width: 248px;
   flex: 0 0 248px;
-  background: #0f1c24;
-  color: #d0d5dd;
+  background: #0b2a4a;
+  color: #cbd9e8;
   display: flex;
   flex-direction: column;
   padding: 20px 14px;
@@ -121,7 +121,7 @@ async function handleLogout() {
   border-radius: 11px;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, #2f8f76, #d97706);
+  background: linear-gradient(135deg, #0ea5e9, #22d3ee);
   color: #fff;
   font-weight: 700;
 }
@@ -134,7 +134,7 @@ async function handleLogout() {
 
 .brand-sub {
   font-size: 12px;
-  color: #98a2b3;
+  color: #93b4d2;
   margin-top: 2px;
 }
 
@@ -142,8 +142,8 @@ async function handleLogout() {
   border: 0;
   background: transparent;
   --el-menu-bg-color: transparent;
-  --el-menu-text-color: #c3cad5;
-  --el-menu-hover-bg-color: rgba(255, 255, 255, 0.06);
+  --el-menu-text-color: #cbd9e8;
+  --el-menu-hover-bg-color: rgba(56, 189, 248, 0.12);
   --el-menu-active-color: #fff;
 }
 
@@ -154,7 +154,7 @@ async function handleLogout() {
 }
 
 .nav :deep(.el-menu-item.is-active) {
-  background: #1f6f5c;
+  background: #0ea5e9;
 }
 
 .sidebar-foot {
@@ -176,12 +176,12 @@ async function handleLogout() {
 }
 
 .user-role {
-  color: #98a2b3;
+  color: #93b4d2;
   font-size: 12px;
 }
 
 .sidebar-foot :deep(.el-button) {
-  color: #98a2b3;
+  color: #93b4d2;
 }
 
 .main {
